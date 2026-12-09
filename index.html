@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Fight Vihaan in a colorful browser boss battle. Play solo, local co-op, or online with a friend." />
+  <meta name="theme-color" content="#141824" />
   <title>Vihaan Boss Battle</title>
   <!-- PeerJS (GitHub: peers/peerjs) for online P2P multiplayer -->
-  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141824; color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% -20%, #35415e 0%, #171c2b 50%, #10131d 100%); color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
     #topbar {
       width: 100%;
-      max-width: 980px;
-      padding: 8px 12px 0;
+      max-width: 1040px;
+      padding: 12px 16px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    #titleBox h1 { margin: 0; font-size: 24px; color: #ffd166; }
-    #titleBox p { margin: 2px 0 0; font-size: 12px; color: #aab3c5; }
+    #titleBox h1 { margin: 0; font-size: 25px; letter-spacing: .2px; color: #ffd166; text-shadow: 0 2px 18px rgba(255,209,102,.2); }
+    #titleBox p { margin: 3px 0 0; font-size: 12px; color: #b7c1d6; }
     #profileBox {
       font-size: 12px;
       color: #cfd6e4;
-      background: #23293a;
+      background: rgba(35, 41, 58, .88);
       padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid #3a425a;
@@ -42,23 +44,36 @@
       border-radius: 5px;
       cursor: pointer;
     }
+    #gameTools { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tool-btn {
+      padding: 7px 10px;
+      border: 1px solid #54617f;
+      border-radius: 8px;
+      background: rgba(35, 41, 58, .92);
+      color: #eef2ff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tool-btn:hover { border-color: #7bdff2; background: #303a54; }
     #gameWrap {
       width: 100%;
       max-width: 980px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     canvas {
       background: linear-gradient(#2d3548, #1f2636);
-      border: 3px solid #ffd166;
-      border-radius: 10px;
+      border: 2px solid rgba(255, 209, 102, .85);
+      border-radius: 14px;
       display: block;
       width: 100%;
       max-width: 960px;
       height: auto;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      box-shadow: 0 12px 40px rgba(0,0,0,.42), 0 0 28px rgba(255,209,102,.08);
       touch-action: none;
     }
     #hud {
@@ -71,12 +86,12 @@
       font-size: 12px;
     }
     .panel {
-      background: #23293a;
+      background: rgba(35, 41, 58, .94);
       padding: 6px 10px;
       border-radius: 8px;
       flex: 1;
       min-width: 180px;
-      border: 1px solid #3a425a;
+      border: 1px solid rgba(130, 148, 185, .2);
     }
     .panel b { color: #ffd166; }
 
@@ -134,14 +149,14 @@
       overflow-y: auto;
     }
     #card {
-      background: #23293a;
-      border: 2px solid #ffd166;
-      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(39, 47, 68, .99), rgba(27, 32, 47, .99));
+      border: 1px solid rgba(255, 209, 102, .68);
+      border-radius: 18px;
       padding: 24px 22px;
-      max-width: 680px;
+      max-width: 740px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      box-shadow: 0 18px 60px rgba(0,0,0,.65), 0 0 45px rgba(255,209,102,.08);
       margin: auto;
     }
     #card h2 { margin: 0 0 8px; color: #ffd166; font-size: 30px; }
@@ -168,8 +183,80 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
     }
-    button.primary:hover { filter: brightness(1.06); }
+    button.primary:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 5px 16px rgba(0,0,0,.2); }
+    button:focus-visible, input:focus-visible { outline: 3px solid #7bdff2; outline-offset: 2px; }
+    .field input:focus { border-color: #7bdff2; }
+    #roomCodeDisplay { line-height: 1.7; }
+    #controlsGuide[hidden] { display: none; }
+    #controlsGuide {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 11, 19, .82);
+      backdrop-filter: blur(7px);
+    }
+    #guideCard {
+      width: min(680px, 100%);
+      max-height: min(88vh, 760px);
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid rgba(123, 223, 242, .52);
+      border-radius: 18px;
+      background: linear-gradient(155deg, #29344c, #191f30);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7);
+    }
+    #guideCard h2 { margin: 0 0 8px; color: #ffd166; }
+    #guideCard h3 { margin: 16px 0 6px; color: #7bdff2; font-size: 15px; }
+    #guideCard p, #guideCard li { color: #d7dce6; line-height: 1.55; }
+    #guideCard ul { margin: 6px 0; padding-left: 22px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .guide-item { padding: 10px; border: 1px solid rgba(130,148,185,.22); border-radius: 10px; background: rgba(13,17,27,.42); }
+    .guide-item b { display: block; color: #ffd166; margin-bottom: 4px; }
+    kbd { display: inline-block; padding: 2px 6px; border: 1px solid #53617f; border-radius: 5px; background: #171d2b; color: #fff; font: 600 12px Consolas, monospace; }
+    .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .guide-actions .tool-btn { background: #303a54; }
+    .room-action {
+      display: inline-block;
+      margin: 8px 4px 0;
+      padding: 7px 10px;
+      border: 1px solid #54617f;
+      border-radius: 7px;
+      background: #303a54;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .room-action:hover { background: #3b4867; }
+    .lobby-note { border-left: 3px solid #7bdff2; padding: 7px 10px; text-align: left; background: rgba(123,223,242,.06); border-radius: 0 7px 7px 0; }
+    .campaign-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+      border: 1px solid rgba(255,209,102,.4);
+      border-radius: 14px;
+      background: radial-gradient(ellipse at 92% 10%, rgba(239,71,111,.22), transparent 38%), linear-gradient(125deg, rgba(42,54,79,.94), rgba(22,28,43,.96));
+      text-align: left;
+    }
+    .campaign-hero h3 { margin: 0 0 5px; color: #ffd166; font-size: 19px; }
+    .campaign-hero p { margin: 5px 0; }
+    .progress-track { height: 9px; overflow: hidden; border-radius: 9px; background: #101520; border: 1px solid #52617d; }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7bdff2, #ffd166); transition: width .3s ease; }
+    .boss-roster, .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; text-align: left; }
+    .boss-card, .shop-card { padding: 10px; border: 1px solid rgba(130,148,185,.25); border-radius: 10px; background: rgba(14,18,29,.55); }
+    .boss-card.current { border-color: #ffd166; box-shadow: inset 0 0 0 1px rgba(255,209,102,.2); }
+    .boss-card.locked { opacity: .58; }
+    .boss-card b, .shop-card b { display: block; color: #ffd166; margin-bottom: 3px; }
+    .boss-card span, .shop-card span { font-size: 11px; color: #bac6dc; }
+    .shop-card button { margin-top: 8px; }
+    .shop-card button:disabled { opacity: .55; cursor: not-allowed; }
+    .wallet { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 8px 0; color: #ffe6a4; font-weight: 700; }
     button.blue { background: #7bdff2; }
     button.red { background: #ef476f; color: #fff; }
     button.green { background: #58d68d; }
@@ -181,10 +268,39 @@
     .mode-grid button { min-width: 140px; }
     .divider { height: 1px; background: #3a425a; margin: 14px 0; }
     @media (max-width: 700px) {
+      #topbar { padding: 10px 10px 0; }
       #titleBox h1 { font-size: 20px; }
+      #profileBox { max-width: 100%; }
+      #gameTools { justify-content: flex-start; }
       #card h2 { font-size: 24px; }
+      #card { padding: 20px 14px; }
       .tbtn { min-width: 48px; min-height: 48px; font-size: 16px; }
       .dpad { grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; }
+      .field { min-width: min(220px, 100%); }
+      .mode-grid button { flex: 1 1 145px; }
+      .guide-grid { grid-template-columns: 1fr; }
+      .boss-roster, .shop-grid { grid-template-columns: 1fr; }
+      #guideCard { padding: 18px 14px; }
+    }
+    @media (max-width: 420px) {
+      #gameWrap { padding-right: 8px; padding-left: 8px; }
+      #touchControls { gap: 5px; }
+      .touch-side { min-width: 0; gap: 3px; flex: 1; justify-content: center; }
+      .dpad { grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(3, 38px); gap: 2px; }
+      .tbtn { width: 38px; min-width: 38px; min-height: 42px; padding: 0; font-size: 14px; border-radius: 8px; }
+      .action-col { gap: 5px; }
+      .touch-side .action-col .tbtn { width: 44px; min-width: 44px; font-size: 10px; }
+      .touch-label { font-size: 9px; }
+      .panel { min-width: 145px; }
+    }
+    @media (max-width: 340px) {
+      .dpad { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 34px); }
+      .tbtn { width: 30px; min-width: 30px; min-height: 36px; font-size: 12px; }
+      .touch-side .action-col .tbtn { width: 38px; min-width: 38px; font-size: 8px; }
+      .touch-label { font-size: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -192,16 +308,20 @@
   <div id="topbar">
     <div id="titleBox">
       <h1>⚔️ Vihaan Boss Battle</h1>
-      <p>Browser 2D game — works on PC & mobile (local multiplayer)</p>
+      <p>Arcade boss battles on PC and mobile · play solo, locally, or online</p>
     </div>
     <div id="profileBox">
       <span id="profileText">Not signed in</span>
       <button id="switchProfileBtn" onclick="showMenu(true)">Switch</button>
     </div>
+    <div id="gameTools" aria-label="Game tools">
+      <button class="tool-btn" onclick="openControlsGuide()">🎮 Controls & tips</button>
+      <button class="tool-btn" id="voiceToggleBtn" onclick="toggleVoice()">🔇 Voice off</button>
+    </div>
   </div>
 
   <div id="gameWrap">
-    <canvas id="game" width="960" height="540"></canvas>
+    <canvas id="game" width="960" height="540" role="img" aria-label="Vihaan Boss Battle arena"></canvas>
     <div id="hud">
       <div class="panel" id="p1Help"><b>P1 (Blue)</b><br/>PC: W A S D + Space shoot + F melee</div>
       <div class="panel" id="p2Help"><b>P2 (Green)</b><br/>PC: Arrows + Enter shoot + L melee</div>
@@ -255,7 +375,7 @@
     </div>
   </div>
 
-  <div id="overlay">
+  <div id="overlay" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
     <div id="card">
       <h2 id="cardTitle">Vihaan Boss Battle</h2>
       <p id="cardText">
@@ -265,7 +385,7 @@
 
       <div id="signinSection">
         <div class="section-title">Player Sign-in</div>
-        <p class="small" style="margin-top:0;">Enter your name and email. Your browser will remember you (auto sign-in next time).</p>
+        <p class="small" style="margin-top:0;">Optional profile saved only in this browser. You can play without signing in.</p>
         <div class="row">
           <div class="field">
             <label for="playerName">Name</label>
@@ -285,7 +405,29 @@
       <div class="divider"></div>
 
       <div id="modeSection">
-        <div class="section-title">Choose Game Mode</div>
+        <div class="section-title">Choose Your Adventure</div>
+        <p class="small lobby-note">Quick start: choose a difficulty below. In-game, press <b>Esc</b> for the lobby or <b>H</b> for this guide. Audio narration is optional and can be switched on at any time.</p>
+        <div class="campaign-hero">
+          <h3>⚔️ THE COUSINS: SHADOW RISING</h3>
+          <p>Seven rivals. One family legend. Every victory earns coins and XP. Gear up, then face the next boss.</p>
+          <div class="wallet" id="campaignWallet"></div>
+          <div id="campaignProgress"></div>
+          <div class="mode-grid">
+            <button class="primary red" onclick="startCampaign('story')">📖 Story Mode<br><span class="small" style="color:#fff;">Solo · continue your campaign</span></button>
+            <button class="primary green" onclick="startCampaign('cousins')">🛡️ The Cousins<br><span class="small" style="color:#033;">2P co-op · fight together</span></button>
+            <button class="primary blue" onclick="toggleShop()">🪙 Open Gear Shop</button>
+          </div>
+        </div>
+        <div class="section-title">The Boss Ladder</div>
+        <div id="bossRoster" class="boss-roster"></div>
+        <div id="shopPanel" hidden>
+          <div class="section-title">Armory & Supply Crates</div>
+          <p class="small">Spend earned coins on powerful weapons, random weapon crates, and permanent max-health upgrades.</p>
+          <div class="shop-grid" id="shopInventory"></div>
+          <div class="row"><button class="primary gray" onclick="buyHealthUpgrade()">❤️ +20 Max Health · 120 coins</button><button class="primary gray" onclick="buyWeaponCrate()">🎁 Weapon crate · 130 coins</button></div>
+          <p class="small" id="shopMessage" aria-live="polite"></p>
+        </div>
+        <div class="section-title">Arcade Modes</div>
         <p class="small" style="margin-top:0;">
           <b>Pagal / Paglat / Pagalest</b> = boss difficulty. <b>Solo</b> = 1 player. <b>Co-op</b> = 2 players vs boss.
           <b>Play as Vihaan</b> = one player controls the man in the middle and attacks the hero.
@@ -302,15 +444,15 @@
 
         <div class="divider"></div>
         <div class="section-title">Online Multiplayer (P2P Room Code)</div>
-        <p class="small" style="margin-top:0;">Uses PeerJS (GitHub: peers/peerjs). One player hosts, other joins with code.</p>
+        <p class="small" style="margin-top:0;">Peer-to-peer browser play with no install. Create a room to host, then invite a friend to join.</p>
         <div class="row" style="margin-bottom:8px;">
           <div class="field" style="min-width:180px;">
             <label for="roomCodeInput">Room code (for joining)</label>
             <input id="roomCodeInput" type="text" placeholder="e.g. AB12CD" maxlength="10" style="text-transform:uppercase;" />
           </div>
           <div class="field" style="min-width:180px;">
-            <label for="netRoleLabel">Connection status</label>
-            <input id="netStatus" type="text" value="Offline (local mode)" readonly />
+            <label for="netStatus">Connection status</label>
+            <input id="netStatus" type="text" value="Offline (local mode)" readonly aria-live="polite" />
           </div>
         </div>
         <div class="mode-grid">
@@ -318,11 +460,41 @@
           <button class="primary green" onclick="joinOnlineGame()">Join Room<br><span class="small" style="color:#033;">Guest (P2)</span></button>
           <button class="primary gray" onclick="disconnectOnline()">Disconnect<br><span class="small" style="color:#ddd;">Back to local</span></button>
         </div>
-        <p class="small" id="roomCodeDisplay"></p>
-        <p class="small">PC: keyboard works. Mobile: on-screen touch buttons appear automatically. Both work in the same browser game.</p>
+        <p class="small lobby-note">Host creates a room and shares the invite link or 6-character code. Your friend enters the code, then the host picks a difficulty and starts the match.</p>
+        <p class="small" id="roomCodeDisplay" aria-live="polite"></p>
+        <p class="small">Online play uses peer-to-peer connections and needs an internet connection. If a network blocks WebRTC, local modes still work.</p>
       </div>
 
       <div id="msg"></div>
+    </div>
+  </div>
+
+  <div id="controlsGuide" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+    <div id="guideCard">
+      <h2 id="guideTitle">🎮 Battle guide</h2>
+      <p>Move around Vihaan, keep firing, and grab the glowing boosts. You can reopen this guide any time with <b>H</b>.</p>
+      <div class="guide-grid">
+        <div class="guide-item"><b>Player 1 · Blue</b>Move: <kbd>W A S D</kbd><br>Fire: <kbd>Space</kbd><br>Melee: <kbd>F</kbd></div>
+        <div class="guide-item"><b>Player 2 · Green</b>Move: <kbd>Arrow keys</kbd><br>Fire: <kbd>Enter</kbd><br>Melee: <kbd>L</kbd></div>
+        <div class="guide-item"><b>Solo shortcuts</b>Use either player's controls. Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> in the lobby to quick-start a difficulty.</div>
+        <div class="guide-item"><b>Online rooms</b>Host shares a room code/link. Guest joins; host picks the mode. Guest controls P2 (Co-op) or Vihaan (PVP).</div>
+        <div class="guide-item"><b>Story & upgrades</b>Win boss battles for coins and XP. Spend coins in the lobby armory for stronger weapons, mystery crates, and more max health.</div>
+      </div>
+      <h3>Play smart</h3>
+      <ul>
+        <li>Keep moving to dodge red projectiles; diagonal movement is supported.</li>
+        <li>💚 Heal restores health, ⚡ Speed boosts movement, and 🔥 Damage increases your attacks.</li>
+        <li>In PVP, Vihaan's <kbd>L</kbd> power attack sends a ring of projectiles. Save it for a good moment.</li>
+        <li>On phones and tablets, use the on-screen movement pads and action buttons.</li>
+      </ul>
+      <div class="guide-actions">
+        <button class="tool-btn" id="voiceGuideBtn" onclick="toggleVoice()">🔇 Voice off</button>
+        <button class="tool-btn" onclick="speakControls()">🔊 Hear the controls</button>
+        <button class="tool-btn" onclick="closeControlsGuide()">Close guide</button>
+      </div>
+      <label class="small" for="voiceChoice">Voice available on this device:</label>
+      <select id="voiceChoice" aria-label="Choose a spoken voice" style="max-width:100%;margin:6px;padding:8px;border-radius:7px;background:#171c29;color:#fff;border:1px solid #53617f;"></select>
+      <p class="small" id="voiceNote" aria-live="polite">Voice uses your browser's built-in speech voices. No audio is uploaded.</p>
     </div>
   </div>
 
@@ -330,7 +502,140 @@
     // -------------------- Profile / "auto sign-in" --------------------
     const PROFILE_KEY = 'vihaan_game_profile';
     const STATS_KEY = 'vihaan_game_stats';
+    const VOICE_KEY = 'vihaan_game_voice';
+    const VOICE_NAME_KEY = 'vihaan_game_voice_name';
     let profile = { name: '', email: '' };
+    let voiceEnabled = false;
+    let guideWasRunning = false;
+    let guideReturnFocus = null;
+    let speechVoices = [];
+
+    try { voiceEnabled = localStorage.getItem(VOICE_KEY) === 'true'; } catch (_) {}
+
+    function updateVoiceUI() {
+      const supported = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      const label = supported ? (voiceEnabled ? '🔊 Voice on' : '🔇 Voice off') : '🔈 Voice unavailable';
+      const toggle = document.getElementById('voiceToggleBtn');
+      const guideToggle = document.getElementById('voiceGuideBtn');
+      if (toggle) toggle.textContent = label;
+      if (guideToggle) guideToggle.textContent = label;
+      if (toggle) toggle.disabled = !supported;
+      if (guideToggle) guideToggle.disabled = !supported;
+      const note = document.getElementById('voiceNote');
+      if (note && !('speechSynthesis' in window)) {
+        note.textContent = 'Spoken voice is not supported by this browser. The visual controls guide still works.';
+      } else if (note) {
+        note.textContent = voiceEnabled
+          ? 'Voice guidance is on. Choose any voice installed in your browser; speech stays on this device.'
+          : 'Choose a natural-sounding voice installed in your browser. Speech stays on this device; no audio is uploaded.';
+      }
+      populateVoiceChoices();
+    }
+
+    function populateVoiceChoices() {
+      const select = document.getElementById('voiceChoice');
+      if (!select || !('speechSynthesis' in window)) return;
+      speechVoices = window.speechSynthesis.getVoices();
+      const englishVoices = speechVoices.filter(voice => voice.lang && voice.lang.toLowerCase().startsWith('en'));
+      const previous = select.value || (() => {
+        try { return localStorage.getItem(VOICE_NAME_KEY) || ''; } catch (_) { return ''; }
+      })();
+      select.innerHTML = '';
+      if (!englishVoices.length) {
+        select.add(new Option('No English voices found', ''));
+        select.disabled = true;
+        return;
+      }
+      select.disabled = false;
+      englishVoices.sort((a, b) => a.name.localeCompare(b.name));
+      select.add(new Option('Auto · best available', ''));
+      englishVoices.forEach(voice => select.add(new Option(voice.name + ' (' + voice.lang + ')', voice.voiceURI)));
+      select.value = englishVoices.some(voice => voice.voiceURI === previous) ? previous : '';
+      if (!select.dataset.ready) {
+        select.addEventListener('change', () => {
+          try {
+            if (select.value) localStorage.setItem(VOICE_NAME_KEY, select.value);
+            else localStorage.removeItem(VOICE_NAME_KEY);
+          } catch (_) {}
+          speakText('Voice selected.', true);
+        });
+        select.dataset.ready = 'true';
+      }
+    }
+
+    function speakText(text, force) {
+      if ((!voiceEnabled && !force) || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+      if (!force && window.speechSynthesis.speaking) return false;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1;
+      utterance.pitch = 1.05;
+      let preferredVoice = '';
+      try { preferredVoice = localStorage.getItem(VOICE_NAME_KEY) || ''; } catch (_) {}
+      const englishVoices = speechVoices.length ? speechVoices : window.speechSynthesis.getVoices();
+      const voice = englishVoices.find(item => item.voiceURI === preferredVoice)
+        || englishVoices.find(item => item.lang && item.lang.toLowerCase().startsWith('en') && /natural|neural|premium|google us english|jenny|aria|guy|samantha|daniel/i.test(item.name))
+        || englishVoices.find(item => item.lang && item.lang.toLowerCase().startsWith('en'));
+      if (voice) utterance.voice = voice;
+      window.speechSynthesis.speak(utterance);
+      return true;
+    }
+
+    function toggleVoice() {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        updateVoiceUI();
+        return;
+      }
+      voiceEnabled = !voiceEnabled;
+      try { localStorage.setItem(VOICE_KEY, String(voiceEnabled)); } catch (_) {}
+      updateVoiceUI();
+      if (voiceEnabled) {
+        speakText('Voice guidance is on. Move with W A S D, fire with space, and use F for melee.', true);
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+    window.toggleVoice = toggleVoice;
+
+    function speakControls() {
+      if (!speakText('Player one moves with W A S D, fires with space, and melees with F. Player two uses the arrow keys, Enter, and L. On mobile, use the touch controls.', true)) {
+        document.getElementById('voiceNote').textContent = 'Spoken voice is not supported by this browser.';
+      }
+    }
+    window.speakControls = speakControls;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', populateVoiceChoices);
+    }
+
+    function openControlsGuide() {
+      const guide = document.getElementById('controlsGuide');
+      if (!guide.hidden) return;
+      guideWasRunning = running;
+      guideReturnFocus = document.activeElement;
+      if (running) {
+        running = false;
+        render();
+      }
+      guide.hidden = false;
+      document.getElementById('voiceGuideBtn').focus();
+    }
+    window.openControlsGuide = openControlsGuide;
+
+    function closeControlsGuide(resumeGame) {
+      const guide = document.getElementById('controlsGuide');
+      if (guide.hidden) return;
+      guide.hidden = true;
+      if (resumeGame !== false && guideWasRunning && overlay.style.display === 'none') {
+        running = true;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+      guideWasRunning = false;
+      if (guideReturnFocus && typeof guideReturnFocus.focus === 'function') guideReturnFocus.focus();
+      guideReturnFocus = null;
+    }
+    window.closeControlsGuide = closeControlsGuide;
 
     function getStats() {
       try {
@@ -416,10 +721,11 @@
 
     function showMenu(showSignin) {
       running = false;
+      closeControlsGuide(false);
       overlay.style.display = 'flex';
       cardTitle.textContent = 'Vihaan Boss Battle';
       cardText.textContent = 'A man is sitting in the middle. Defeat him before he defeats you!';
-      document.getElementById('signinSection').style.display = showSignin ? 'block' : 'block';
+      document.getElementById('signinSection').style.display = showSignin ? 'block' : 'none';
       msgEl.textContent = '';
       loadProfile();
     }
@@ -442,11 +748,13 @@
     let bullets = [];
     let enemyBullets = [];
     let buffs = [];
+    let coinDrops = [];
     let particles = [];
     let boss = null;
     let running = false;
     let lastTime = 0;
     let buffTimer = 0;
+    let coinTimer = 0;
     let gameMode = 'pagal';
     let playMode = 'coop'; // coop | solo | pvp | online-coop | online-pvp
     let shakeTime = 0;
@@ -461,7 +769,8 @@
       status: 'offline',
       connected: false,
       lastStateSent: 0,
-      lastInputSent: 0
+      lastInputSent: 0,
+      connectionTimer: null
     };
 
     function setNetStatus(text) {
@@ -472,8 +781,10 @@
       if (roomEl) {
         if (net.roomCode && net.role === 'host') {
           const link = makeShareLink(net.roomCode);
-          roomEl.innerHTML = 'Room code: <b style="color:#ffd166;font-size:16px;">' + escapeHtml(net.roomCode) + '</b>'
-            + '<br><span class="small">Share this link: </span><span style="word-break:break-all;color:#7bdff2;">' + escapeHtml(link) + '</span>';
+          roomEl.innerHTML = 'Room code: <b style="color:#ffd166;font-size:18px;letter-spacing:2px;">' + escapeHtml(net.roomCode) + '</b>'
+            + '<br><span class="small">Invite link: </span><span style="word-break:break-all;color:#7bdff2;">' + escapeHtml(link) + '</span>'
+            + '<br><button class="room-action" onclick="copyRoomInvite(\'code\')">Copy room code</button>'
+            + '<button class="room-action" onclick="copyRoomInvite(\'link\')">Copy invite link</button>';
         } else if (net.role === 'guest' && net.roomCode) {
           roomEl.innerHTML = 'Joined room: <b style="color:#ffd166;">' + escapeHtml(net.roomCode) + '</b>';
         } else {
@@ -495,6 +806,32 @@
       return url.toString();
     }
 
+    async function copyRoomInvite(type) {
+      const value = type === 'link' ? makeShareLink(net.roomCode) : net.roomCode;
+      if (!value) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = value;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand('copy');
+          field.remove();
+          if (!copied) throw new Error('Clipboard unavailable');
+        }
+        msgEl.textContent = type === 'link' ? 'Invite link copied. Send it to your friend!' : 'Room code copied. Send it to your friend!';
+      } catch (error) {
+        console.error('Could not copy room invite', error);
+        msgEl.textContent = 'Could not copy automatically. Select the room code or invite link above to share it.';
+      }
+    }
+    window.copyRoomInvite = copyRoomInvite;
+
     function ensurePeerLib() {
       if (typeof Peer === 'undefined') {
         alert('PeerJS library did not load. Online multiplayer needs internet access to load PeerJS CDN (GitHub: peers/peerjs). Local modes still work.');
@@ -504,6 +841,10 @@
     }
 
     function cleanupConnection() {
+      if (net.connectionTimer) {
+        clearTimeout(net.connectionTimer);
+        net.connectionTimer = null;
+      }
       if (net.conn) {
         try { net.conn.close(); } catch (_) {}
       }
@@ -528,10 +869,28 @@
 
     function wireConnection(conn) {
       net.conn = conn;
-      net.connected = true;
-      setNetStatus((net.role === 'host' ? 'Hosting' : 'Connected') + ' - room ' + net.roomCode);
+      net.connected = false;
+      if (net.connectionTimer) {
+        clearTimeout(net.connectionTimer);
+        net.connectionTimer = null;
+      }
+      setNetStatus('Connecting to room ' + net.roomCode + '...');
+      net.connectionTimer = setTimeout(() => {
+        if (!net.connected) {
+          setNetStatus('Connection timed out. Check the code and try again.');
+          cleanupConnection();
+        }
+      }, 12000);
 
       conn.on('data', (data) => handleNetMessage(data));
+      conn.on('open', () => {
+        net.connected = true;
+        if (net.connectionTimer) {
+          clearTimeout(net.connectionTimer);
+          net.connectionTimer = null;
+        }
+        setNetStatus((net.role === 'host' ? 'Hosting' : 'Connected') + ' - room ' + net.roomCode);
+      });
       conn.on('close', () => {
         net.connected = false;
         cleanupConnection();
@@ -599,11 +958,13 @@
     function joinOnlineGame() {
       if (!ensurePeerLib()) return;
       const input = document.getElementById('roomCodeInput');
-      const code = (input.value || '').trim().toUpperCase();
-      if (!code) {
-        alert('Enter a room code first.');
+      const code = (input.value || '').trim().toUpperCase().replace(/[\s-]/g, '');
+      if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(code)) {
+        setNetStatus('Enter a valid 6-character room code.');
+        msgEl.textContent = 'Room codes use 6 letters or numbers (no O, 0, I, or 1).';
         return;
       }
+      input.value = code;
       disconnectOnline(true);
       net.roomCode = code;
       net.role = 'guest';
@@ -612,7 +973,24 @@
 
       const peer = new Peer(undefined, { debug: 0 });
       net.peer = peer;
+      net.connectionTimer = setTimeout(() => {
+        if (!net.connected) {
+          setNetStatus('Connection timed out. Check the code and try again.');
+          cleanupConnection();
+          if (net.peer) {
+            try { net.peer.destroy(); } catch (_) {}
+          }
+          net.peer = null;
+          net.enabled = false;
+          net.role = null;
+          net.roomCode = '';
+        }
+      }, 15000);
       peer.on('open', () => {
+        if (net.connectionTimer) {
+          clearTimeout(net.connectionTimer);
+          net.connectionTimer = null;
+        }
         const hostId = 'vihaan-game-' + code.toLowerCase();
         const conn = peer.connect(hostId, { reliable: true });
         wireConnection(conn);
@@ -624,6 +1002,10 @@
         });
       });
       peer.on('error', (err) => {
+        if (net.connectionTimer) {
+          clearTimeout(net.connectionTimer);
+          net.connectionTimer = null;
+        }
         console.error('Peer error', err);
         if (err && err.type === 'peer-unavailable') {
           setNetStatus('Room not found. Check the code.');
@@ -681,6 +1063,8 @@
     }
 
     function applyStartFromHost(data) {
+      campaignType = '';
+      campaignReward = null;
       gameMode = data.mode || 'pagal';
       playMode = data.playMode || 'coop';
       // guest is always player 2 perspective for controls, but host simulates
@@ -698,6 +1082,7 @@
         bullets: bullets.map(b => ({ x:b.x, y:b.y, r:b.r, color:b.color })),
         enemyBullets: enemyBullets.map(b => ({ x:b.x, y:b.y, r:b.r })),
         buffs: buffs.map(b => ({ x:b.x, y:b.y, r:b.r, type:b.type, life:b.life })),
+        coinDrops: coinDrops.map(coin => ({ x:coin.x, y:coin.y, r:coin.r, amount:coin.amount, life:coin.life })),
         particles: particles.slice(0, 60).map(p => ({ x:p.x, y:p.y, r:p.r, color:p.color, life:p.life, maxLife:p.maxLife })),
         mode: gameMode,
         playMode: playMode
@@ -734,6 +1119,7 @@
       if (state.bullets) bullets = state.bullets;
       if (state.enemyBullets) enemyBullets = state.enemyBullets;
       if (state.buffs) buffs = state.buffs;
+      if (state.coinDrops) coinDrops = state.coinDrops;
       if (state.particles) particles = state.particles;
     }
 
@@ -742,6 +1128,239 @@
       paglat:   { bossHp: 380, bossDamage: 10, fireRate: 0.9,  bulletSpeed: 230, moveSpeed: 0.4, buffEvery: 9,  label: 'Paglat' },
       pagalest: { bossHp: 600, bossDamage: 15, fireRate: 0.55, bulletSpeed: 300, moveSpeed: 0.8, buffEvery: 11, label: 'Pagalest' }
     };
+
+    const CAMPAIGN_KEY = 'vihaan_game_campaign_v1';
+    const CAMPAIGN_BOSSES = [
+      { name: 'Vihaan', title: 'The Noobest Boss', quote: 'Tiny threats. Huge ego.', requiredLevel: 1, mode: 'pagal', palette: ['#f27c54', '#ad3e45', '#ef476f'], reward: 120, xp: 100 },
+      { name: 'Kiyan', title: 'The Quickstep', quote: 'Catch me if you can.', requiredLevel: 2, mode: 'pagal', palette: ['#41c7c1', '#1d687a', '#53f1e9'], reward: 95, xp: 110 },
+      { name: 'Avika', title: 'The Star Weaver', quote: 'Every move is already written.', requiredLevel: 3, mode: 'paglat', palette: ['#b778ff', '#6437a2', '#e3b2ff'], reward: 120, xp: 120 },
+      { name: 'Kanak', title: 'The Iron Guard', quote: 'You will not pass.', requiredLevel: 4, mode: 'paglat', palette: ['#e7b448', '#8d552c', '#ffe48c'], reward: 150, xp: 130 },
+      { name: 'Daksh', title: 'The Storm Tactician', quote: 'I planned for every dodge.', requiredLevel: 5, mode: 'pagalest', palette: ['#e45868', '#782b4e', '#ff8594'], reward: 185, xp: 140 },
+      { name: 'Aarav Bhai', title: 'The Shadow Champion', quote: 'The arena belongs to me.', requiredLevel: 6, mode: 'pagalest', palette: ['#8ca1bf', '#343d62', '#b5c8ff'], reward: 225, xp: 150 },
+      { name: 'Krish Bhaiya', title: 'The Final Eclipse', quote: 'This is where your story ends.', requiredLevel: 7, mode: 'pagalest', palette: ['#df4b9b', '#381954', '#fb72ff'], reward: 300, xp: 180 }
+    ];
+
+    const WEAPONS = {
+      sidearm: { name: 'Trailblazer', kind: 'Sidearm', cost: 0, damage: 1, rate: 0.28, speed: 480, count: 1, spread: 0, color: '#b8eeff', radius: 5, blurb: 'A steady starter blaster.' },
+      burst: { name: 'Triple Spark', kind: 'Burst rifle', cost: 110, damage: 0.76, rate: 0.34, speed: 510, count: 3, spread: 0.12, color: '#7bdff2', radius: 4, blurb: 'Three fast, focused shots.' },
+      scatter: { name: 'Comet Scatter', kind: 'Scattergun', cost: 155, damage: 0.72, rate: 0.48, speed: 440, count: 5, spread: 0.2, color: '#ffd166', radius: 4, blurb: 'A close-range fan of stars.' },
+      heavy: { name: 'Meteor Cannon', kind: 'Heavy cannon', cost: 240, damage: 2.7, rate: 0.72, speed: 360, count: 1, spread: 0, color: '#ff9b71', radius: 9, blurb: 'Slow, enormous impact.' },
+      prism: { name: 'Prism Lance', kind: 'Pulse lance', cost: 360, damage: 1.65, rate: 0.42, speed: 680, count: 1, spread: 0, color: '#d8a8ff', radius: 7, blurb: 'A piercing bolt from the deep vault.' }
+    };
+
+    const DEFAULT_CAMPAIGN = {
+      coins: 0,
+      xp: 0,
+      level: 1,
+      maxHealth: 100,
+      healthUpgrades: 0,
+      weapons: ['sidearm'],
+      equippedWeapon: 'sidearm',
+      defeatedBosses: [],
+      cratesOpened: 0
+    };
+    let campaign = Object.assign({}, DEFAULT_CAMPAIGN);
+    let campaignType = '';
+    let campaignBossIndex = 0;
+    let campaignReward = null;
+    let startingCampaign = false;
+
+    function loadCampaign() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          campaign = Object.assign({}, DEFAULT_CAMPAIGN, saved);
+          campaign.coins = Math.max(0, Math.floor(Number(campaign.coins) || 0));
+          campaign.xp = Math.max(0, Math.floor(Number(campaign.xp) || 0));
+          campaign.level = Math.floor(campaign.xp / 100) + 1;
+          campaign.healthUpgrades = clamp(Math.floor(Number(campaign.healthUpgrades) || 0), 0, 5);
+          campaign.maxHealth = 100 + campaign.healthUpgrades * 20;
+          campaign.weapons = Array.isArray(campaign.weapons) ? campaign.weapons.filter(id => WEAPONS[id]) : ['sidearm'];
+          if (!campaign.weapons.includes('sidearm')) campaign.weapons.unshift('sidearm');
+          if (!campaign.weapons.includes(campaign.equippedWeapon)) campaign.equippedWeapon = 'sidearm';
+          campaign.defeatedBosses = Array.isArray(campaign.defeatedBosses) ? campaign.defeatedBosses.filter(index => Number.isInteger(index) && index >= 0 && index < CAMPAIGN_BOSSES.length) : [];
+          campaign.cratesOpened = Math.max(0, Math.floor(Number(campaign.cratesOpened) || 0));
+        }
+      } catch (error) {
+        console.warn('Campaign save could not be loaded; starting a fresh campaign.', error);
+        campaign = Object.assign({}, DEFAULT_CAMPAIGN);
+      }
+      saveCampaign();
+      updateCampaignUI();
+    }
+
+    function saveCampaign() {
+      try {
+        localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign));
+      } catch (error) {
+        console.warn('Campaign progress could not be saved in this browser.', error);
+        return false;
+      }
+      return true;
+    }
+
+    function nextCampaignBossIndex() {
+      return CAMPAIGN_BOSSES.findIndex((entry, index) => !campaign.defeatedBosses.includes(index));
+    }
+
+    function addCampaignCoins(amount) {
+      campaign.coins += amount;
+      saveCampaign();
+      updateCampaignUI();
+    }
+
+    function updateCampaignUI(message) {
+      const wallet = document.getElementById('campaignWallet');
+      const progress = document.getElementById('campaignProgress');
+      const roster = document.getElementById('bossRoster');
+      const shop = document.getElementById('shopInventory');
+      if (!wallet || !progress || !roster || !shop) return;
+
+      const xpIntoLevel = campaign.xp % 100;
+      const next = CAMPAIGN_BOSSES[nextCampaignBossIndex()];
+      wallet.innerHTML = '<span>🪙 ' + campaign.coins + ' coins</span><span>⭐ Level ' + campaign.level + '</span><span>✨ ' + xpIntoLevel + '/100 XP</span><span>❤️ ' + campaign.maxHealth + ' max HP</span>';
+      progress.innerHTML = next
+        ? '<p><b>Next challenge:</b> ' + escapeHtml(next.name) + ' · ' + escapeHtml(next.title) + ' <span class="small">(requires Lv ' + next.requiredLevel + ')</span></p><div class="progress-track" aria-label="Experience progress"><div class="progress-fill" style="width:' + xpIntoLevel + '%"></div></div><p class="small">Bosses defeated: ' + campaign.defeatedBosses.length + '/' + CAMPAIGN_BOSSES.length + ' · Gear: ' + escapeHtml(WEAPONS[campaign.equippedWeapon].name) + '</p>'
+        : '<p><b>Legend of the Cousins complete!</b> You conquered all seven bosses.</p>';
+
+      roster.innerHTML = CAMPAIGN_BOSSES.map((entry, index) => {
+        const defeated = campaign.defeatedBosses.includes(index);
+        const unlocked = campaign.level >= entry.requiredLevel;
+        const current = index === nextCampaignBossIndex();
+        return '<div class="boss-card ' + (current ? 'current ' : '') + (!unlocked ? 'locked' : '') + '"><b>' + (unlocked ? '⚔️ ' : '🔒 ') + escapeHtml(entry.name) + '</b><span>' + escapeHtml(entry.title) + '</span><br><span>' + (defeated ? '✅ Defeated · replay ready' : unlocked ? '🟢 Unlocked · Lv ' + entry.requiredLevel : '🔒 Opens at Level ' + entry.requiredLevel) + '</span>' + (unlocked ? '<br><button class="room-action" onclick="startCampaign(\'story\',' + index + ')">' + (defeated ? 'Replay' : 'Challenge') + '</button> <button class="room-action" onclick="startCampaign(\'cousins\',' + index + ')">Cousins</button>' : '') + '</div>';
+      }).join('');
+
+      shop.innerHTML = Object.entries(WEAPONS).map(([id, weapon]) => {
+        const owned = campaign.weapons.includes(id);
+        const equipped = campaign.equippedWeapon === id;
+        const action = equipped ? 'Equipped' : owned ? 'Equip' : 'Buy · ' + weapon.cost + ' 🪙';
+        return '<div class="shop-card"><b>' + escapeHtml(weapon.name) + (equipped ? ' · ACTIVE' : '') + '</b><span>' + escapeHtml(weapon.kind) + ' · ' + escapeHtml(weapon.blurb) + '</span><br><span>Damage ×' + weapon.damage.toFixed(2) + ' · ' + weapon.count + ' projectile' + (weapon.count === 1 ? '' : 's') + '</span><br><button class="room-action" ' + (equipped ? 'disabled' : '') + ' onclick="buyOrEquipWeapon(\'' + id + '\')">' + action + '</button></div>';
+      }).join('');
+
+      const healthButton = document.querySelector('[onclick="buyHealthUpgrade()"]');
+      if (healthButton) healthButton.disabled = campaign.healthUpgrades >= 5 || campaign.coins < 120;
+      const crateButton = document.querySelector('[onclick="buyWeaponCrate()"]');
+      if (crateButton) crateButton.disabled = campaign.coins < 130;
+      const notice = document.getElementById('shopMessage');
+      if (notice && message) notice.textContent = message;
+    }
+
+    function toggleShop() {
+      const panel = document.getElementById('shopPanel');
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    window.toggleShop = toggleShop;
+
+    function buyOrEquipWeapon(id) {
+      const weapon = WEAPONS[id];
+      if (!weapon) return false;
+      if (campaign.weapons.includes(id)) {
+        campaign.equippedWeapon = id;
+        saveCampaign();
+        updateCampaignUI('Equipped ' + weapon.name + '. Your next battle is ready!');
+        return true;
+      }
+      if (campaign.coins < weapon.cost) {
+        updateCampaignUI('You need ' + (weapon.cost - campaign.coins) + ' more coins for ' + weapon.name + '.');
+        return false;
+      }
+      campaign.coins -= weapon.cost;
+      campaign.weapons.push(id);
+      campaign.equippedWeapon = id;
+      saveCampaign();
+      updateCampaignUI(weapon.name + ' unlocked and equipped!');
+      speakText(weapon.name + ' unlocked and equipped.');
+      return true;
+    }
+    window.buyOrEquipWeapon = buyOrEquipWeapon;
+
+    function buyHealthUpgrade() {
+      if (campaign.healthUpgrades >= 5) {
+        updateCampaignUI('Max health is fully upgraded.');
+        return false;
+      }
+      if (campaign.coins < 120) {
+        updateCampaignUI('You need ' + (120 - campaign.coins) + ' more coins for a health upgrade.');
+        return false;
+      }
+      campaign.coins -= 120;
+      campaign.healthUpgrades++;
+      campaign.maxHealth = 100 + campaign.healthUpgrades * 20;
+      saveCampaign();
+      updateCampaignUI('Max health upgraded to ' + campaign.maxHealth + '!');
+      speakText('Max health upgraded.');
+      return true;
+    }
+    window.buyHealthUpgrade = buyHealthUpgrade;
+
+    function buyWeaponCrate() {
+      if (campaign.coins < 130) {
+        updateCampaignUI('You need ' + (130 - campaign.coins) + ' more coins for a weapon crate.');
+        return false;
+      }
+      campaign.coins -= 130;
+      campaign.cratesOpened++;
+      const cratePool = Object.keys(WEAPONS).filter(id => id !== 'sidearm');
+      const available = cratePool.filter(id => !campaign.weapons.includes(id));
+      if (!available.length) {
+        campaign.coins += 55;
+        saveCampaign();
+        updateCampaignUI('Crate contained a duplicate core. It was exchanged for 55 coins.');
+        speakText('Duplicate weapon core. Fifty five coins returned.');
+        return true;
+      }
+      const id = available[Math.floor(Math.random() * available.length)];
+      const weapon = WEAPONS[id];
+      campaign.weapons.push(id);
+      campaign.equippedWeapon = id;
+      saveCampaign();
+      updateCampaignUI('Crate opened! ' + weapon.name + ' is yours and equipped.');
+      speakText('Crate opened! ' + weapon.name + ' unlocked.');
+      return id;
+    }
+    window.buyWeaponCrate = buyWeaponCrate;
+
+    function startCampaign(type, bossIndex) {
+      const index = Number.isInteger(bossIndex) ? bossIndex : nextCampaignBossIndex();
+      if (index < 0 || index >= CAMPAIGN_BOSSES.length) {
+        updateCampaignUI('The full story is complete. Replay any boss from the roster!');
+        return false;
+      }
+      const entry = CAMPAIGN_BOSSES[index];
+      if (campaign.level < entry.requiredLevel) {
+        updateCampaignUI(entry.name + ' is locked. Reach Level ' + entry.requiredLevel + ' first.');
+        speakText(entry.name + ' is locked. Keep training and earn experience.');
+        return false;
+      }
+      campaignType = type === 'cousins' ? 'cousins' : 'story';
+      campaignBossIndex = index;
+      campaignReward = null;
+      startingCampaign = true;
+      startGame(entry.mode, campaignType === 'cousins' ? 'coop' : 'solo');
+      startingCampaign = false;
+      return true;
+    }
+    window.startCampaign = startCampaign;
+
+    function awardCampaignVictory() {
+      if (!campaignType) return null;
+      const entry = CAMPAIGN_BOSSES[campaignBossIndex];
+      if (!entry || campaign.defeatedBosses.includes(campaignBossIndex)) {
+        return { coins: 0, xp: 0, replay: true, nextBossIndex: nextCampaignBossIndex() };
+      }
+      const previousLevel = campaign.level;
+      campaign.coins += entry.reward;
+      campaign.xp += entry.xp;
+      campaign.level = Math.floor(campaign.xp / 100) + 1;
+      campaign.defeatedBosses.push(campaignBossIndex);
+      campaign.defeatedBosses.sort((a, b) => a - b);
+      saveCampaign();
+      updateCampaignUI();
+      const nextBossIndex = nextCampaignBossIndex();
+      campaignReward = { coins: entry.reward, xp: entry.xp, levelUp: campaign.level > previousLevel, nextBossIndex, replay: false };
+      return campaignReward;
+    }
 
     function rand(min, max) { return Math.random() * (max - min) + min; }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -761,6 +1380,8 @@
         controls,
         buffText: '',
         buffTextTime: 0,
+        lowHealthAnnounced: false,
+        weapon: campaign.equippedWeapon,
         facing: { x: id === 1 ? 1 : -1, y: 0 }
       };
     }
@@ -769,42 +1390,67 @@
       gameMode = mode;
       playMode = pMode;
       const s = MODE_SETTINGS[mode];
-      const p1Name = profile.name ? profile.name : 'Player 1';
+      const campaignEntry = campaignType ? CAMPAIGN_BOSSES[campaignBossIndex] : null;
+      const bossIndex = campaignEntry ? campaignBossIndex : 0;
+      const weapon = WEAPONS[campaign.equippedWeapon] || WEAPONS.sidearm;
+      const p1Name = profile.name ? profile.name : (campaignType ? 'Cousin 1' : 'Player 1');
+      const maxHealth = campaignType ? campaign.maxHealth : 100;
       players = [
         makePlayer(1, 140, H - 110, '#5dade2', { up:'w', down:'s', left:'a', right:'d', shoot:' ', melee:'f' }, p1Name)
       ];
+      players[0].maxHp = maxHealth;
+      players[0].hp = maxHealth;
+      players[0].weapon = campaignType ? campaign.equippedWeapon : 'sidearm';
+      players[0].fireRate = weapon.rate;
       if (pMode === 'coop' || pMode === 'online-coop') {
         players.push(
-          makePlayer(2, W - 140, H - 110, '#58d68d', { up:'arrowup', down:'arrowdown', left:'arrowleft', right:'arrowright', shoot:'enter', melee:'l' }, net.role === 'host' ? 'Guest (P2)' : (profile.name || 'Player 2'))
+          makePlayer(2, W - 140, H - 110, '#58d68d', { up:'arrowup', down:'arrowdown', left:'arrowleft', right:'arrowright', shoot:'enter', melee:'l' }, net.role === 'host' ? 'Guest (P2)' : (campaignType === 'cousins' ? 'Cousin 2' : 'Player 2'))
         );
+        players[1].maxHp = maxHealth;
+        players[1].hp = maxHealth;
+        players[1].weapon = campaignType ? campaign.equippedWeapon : 'sidearm';
+        players[1].fireRate = weapon.rate;
       }
 
       boss = {
         x: CENTER.x,
         y: CENTER.y,
-        r: 46,
-        hp: s.bossHp,
-        maxHp: s.bossHp,
+        r: campaignEntry ? 46 + bossIndex * 1.6 : 46,
+        hp: Math.round(s.bossHp * (campaignEntry ? 1 + bossIndex * 0.2 : 1)),
+        maxHp: Math.round(s.bossHp * (campaignEntry ? 1 + bossIndex * 0.2 : 1)),
         fireCooldown: 1.0,
         anger: 0,
         hitFlash: 0,
         mode: mode,
+        name: campaignEntry ? campaignEntry.name : 'Vihaan',
+        title: campaignEntry ? campaignEntry.title : 'The Boss',
+        quote: campaignEntry ? campaignEntry.quote : '',
+        level: campaignEntry ? bossIndex + 1 : 0,
+        palette: campaignEntry ? campaignEntry.palette : ['#f27c54', '#ad3e45', '#ef476f'],
+        reward: campaignEntry ? campaignEntry.reward : 0,
+        xpReward: campaignEntry ? campaignEntry.xp : 0,
         dead: false,
         // for PVP (player-controlled boss)
         controlled: pMode === 'pvp' || pMode === 'online-pvp',
         speed: 190,
-        damage: s.bossDamage,
-        fireRate: s.fireRate,
-        bulletSpeed: s.bulletSpeed,
+        damage: s.bossDamage * (campaignEntry ? 1 + bossIndex * 0.12 : 1),
+        fireRate: Math.max(0.35, s.fireRate * (campaignEntry ? 1 - bossIndex * 0.09 : 1)),
+        bulletSpeed: s.bulletSpeed * (campaignEntry ? 1 + bossIndex * 0.07 : 1),
+        storyMoveSpeed: s.moveSpeed + (campaignEntry ? bossIndex * 0.12 : 0),
+        scale: campaignEntry ? 1 + bossIndex * 0.045 : 1,
+        introTime: campaignEntry ? 5 : 0,
         facing: { x: 0, y: 1 },
-        moveCooldown: 0
+        moveCooldown: 0,
+        specialCooldown: campaignEntry ? Math.max(2.5, 6 - bossIndex * 0.45) : 0
       };
 
       bullets = [];
       enemyBullets = [];
       buffs = [];
+      coinDrops = [];
       particles = [];
       buffTimer = 2;
+      coinTimer = 9;
       shakeTime = 0;
       msgEl.textContent = '';
 
@@ -838,6 +1484,10 @@
     }
 
     function startGame(mode, pMode) {
+      if (!startingCampaign) {
+        campaignType = '';
+        campaignReward = null;
+      }
       if (!profile.name || !profile.email) {
         // allow playing but nudge to sign in
         const name = document.getElementById('playerName').value.trim();
@@ -869,8 +1519,12 @@
 
       resetGame(mode, actualMode);
       overlay.style.display = 'none';
+      closeControlsGuide(false);
       running = true;
       lastTime = performance.now();
+      speakText(campaignType
+        ? 'Battle started. ' + boss.name + ', ' + boss.title + '. ' + boss.quote + ' Keep moving and fight together.'
+        : 'Battle started. Keep moving, dodge Vihaan’s attacks, and collect the glowing boosts.');
 
       if (net.enabled && net.role === 'host' && net.connected && (actualMode === 'online-coop' || actualMode === 'online-pvp')) {
         sendNet({ type: 'start', mode, playMode: actualMode, hostName: profile.name || 'Host' });
@@ -885,18 +1539,44 @@
 
     function showEnd(win, message) {
       running = false;
+      closeControlsGuide(false);
       overlay.style.display = 'flex';
       if (win) {
-        cardTitle.textContent = 'Vihaan is mad 😡';
-        cardText.innerHTML = 'He cannot do anything.<br><br>' + (message || 'You defeated the boss!');
+        if (campaignType) {
+          const entry = CAMPAIGN_BOSSES[campaignBossIndex];
+          cardTitle.textContent = campaignBossIndex === CAMPAIGN_BOSSES.length - 1 ? 'THE COUSINS · LEGENDS FOREVER' : entry.name + ' defeated!';
+          let rewardText = '';
+          if (campaignReward && !campaignReward.replay) {
+            rewardText = '<br><br>🪙 +' + campaignReward.coins + ' coins &nbsp; ✨ +' + campaignReward.xp + ' XP'
+              + (campaignReward.levelUp ? '<br>⭐ LEVEL UP! You are now Level ' + campaign.level + '.' : '');
+          } else if (campaignReward && campaignReward.replay) {
+            rewardText = '<br><br>Replay clear: this boss has already paid its story reward.';
+          }
+          const nextBoss = campaignReward && campaignReward.nextBossIndex >= 0 ? CAMPAIGN_BOSSES[campaignReward.nextBossIndex] : null;
+          cardText.innerHTML = '<b>' + escapeHtml(entry.title) + '</b><br>' + escapeHtml(message || (entry.name + ' has fallen.')) + rewardText
+            + (nextBoss ? '<br><br>Next: <b>' + escapeHtml(nextBoss.name) + '</b> · ' + escapeHtml(nextBoss.title) + ' (Level ' + nextBoss.requiredLevel + ')' : '<br><br>The whole boss ladder is defeated. You are the legends now!');
+          if (campaignReward && campaignReward.levelUp) speakText('Level up! You reached level ' + campaign.level + '.');
+          speakText(entry.name + ' defeated. ' + (campaignReward ? campaignReward.coins + ' coins earned.' : ''));
+        } else {
+          cardTitle.textContent = 'Vihaan is mad 😡';
+          cardText.innerHTML = 'He cannot do anything.<br><br>' + (message || 'You defeated the boss!');
+          speakText('Vihaan is mad. He cannot do anything. You won!');
+        }
       } else {
         cardTitle.textContent = 'Players defeated 💀';
         cardText.innerHTML = (message || 'The man in the middle was too strong this time.') + '<br><br>Pick a mode and try again.';
+        speakText('Players defeated. Pick a mode and try again.');
       }
       const stats = getStats();
-      msgEl.innerHTML = 'Player: ' + escapeHtml(profile.name || 'Guest') + ' | Mode: ' + MODE_SETTINGS[gameMode].label + ' | ' + playMode.toUpperCase()
-        + '<br><span class="small">Wins: ' + stats.wins + ' | Losses: ' + stats.losses + ' | Browser: ' + detectBrowser().label + (net.role ? ' | Online: ' + net.role + ' / Room ' + escapeHtml(net.roomCode || '') : '') + '</span>'
-        + '<div style="margin-top:10px;"><button class="primary green" onclick="startGame(\'' + gameMode + '\',\'' + (playMode === 'online-coop' ? 'coop' : playMode === 'online-pvp' ? 'pvp' : playMode) + '\')">Play Again</button></div>';
+      const retryButton = campaignType
+        ? '<button class="primary green" onclick="startCampaign(\'' + campaignType + '\',' + campaignBossIndex + ')">Play Again</button>'
+        : '<button class="primary green" onclick="startGame(\'' + gameMode + '\',\'' + (playMode === 'online-coop' ? 'coop' : playMode === 'online-pvp' ? 'pvp' : playMode) + '\')">Play Again</button>';
+      const nextButton = win && campaignType && campaignReward && campaignReward.nextBossIndex >= 0
+        ? '<button class="primary blue" onclick="startCampaign(\'' + campaignType + '\',' + campaignReward.nextBossIndex + ')">Next Boss →</button>'
+        : '';
+      msgEl.innerHTML = 'Player: ' + escapeHtml(profile.name || 'Guest') + ' | Mode: ' + (campaignType ? (campaignType === 'cousins' ? 'THE COUSINS' : 'STORY') : MODE_SETTINGS[gameMode].label + ' | ' + playMode.toUpperCase())
+        + '<br><span class="small">Wins: ' + stats.wins + ' | Losses: ' + stats.losses + ' | Browser: ' + detectBrowser().label + (campaignType ? ' | Coins: ' + campaign.coins + ' | Level: ' + campaign.level : '') + (net.role ? ' | Online: ' + net.role + ' / Room ' + escapeHtml(net.roomCode || '') : '') + '</span>'
+        + '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;">' + retryButton + nextButton + '<button class="primary gray" onclick="showMenu(false)">Lobby & Shop</button></div>';
       // keep sign-in section visible so they can switch
       document.getElementById('signinSection').style.display = 'block';
 
@@ -909,11 +1589,27 @@
     // -------------------- Input --------------------
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
+      const editingText = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      if (e.key === 'Escape' && !document.getElementById('controlsGuide').hidden) {
+        e.preventDefault();
+        closeControlsGuide();
+        return;
+      }
+      if (k === 'h' && !e.repeat && !editingText) {
+        if (document.getElementById('controlsGuide').hidden) openControlsGuide();
+        else closeControlsGuide();
+        return;
+      }
+      if (e.key === 'Escape' && running && !editingText) {
+        e.preventDefault();
+        showMenu(false);
+        return;
+      }
       keys[k] = true;
       // also store original for Arrow keys/Enter/Space handling
       keys[e.key] = true;
       if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k) || e.key === 'Enter') e.preventDefault();
-      if (!running && (k === '1' || k === '2' || k === '3')) {
+      if (!running && !editingText && (k === '1' || k === '2' || k === '3')) {
         const m = k === '1' ? 'pagal' : k === '2' ? 'paglat' : 'pagalest';
         startGame(m, 'coop');
       }
@@ -1010,6 +1706,8 @@
         setTimeout(() => { player.damage = Math.max(8, player.damage - 6); }, 6000);
       }
       player.buffTextTime = 1.5;
+      if (player.hp / player.maxHp > 0.35) player.lowHealthAnnounced = false;
+      speakText(buff.type === 'heal' ? 'Health boost collected.' : buff.type === 'speed' ? 'Speed boost collected.' : 'Damage boost collected.');
       spawnParticles(buff.x, buff.y, '#fff59d', 10);
     }
 
@@ -1029,21 +1727,24 @@
 
     function shoot(player) {
       if (!player.alive || boss.dead) return;
+      const weapon = WEAPONS[player.weapon] || WEAPONS.sidearm;
       let dx = boss.x - player.x;
       let dy = boss.y - player.y;
-      const l = Math.hypot(dx, dy) || 1;
-      dx /= l; dy /= l;
-      const speed = 480;
-      bullets.push({
-        x: player.x + dx * 24,
-        y: player.y + dy * 24,
-        vx: dx * speed,
-        vy: dy * speed,
-        r: 5,
-        damage: player.damage,
-        owner: player.id,
-        color: player.color
-      });
+      const angle = Math.atan2(dy, dx);
+      for (let i = 0; i < weapon.count; i++) {
+        const shotAngle = angle + (i - (weapon.count - 1) / 2) * weapon.spread;
+        const vx = Math.cos(shotAngle) * weapon.speed;
+        const vy = Math.sin(shotAngle) * weapon.speed;
+        bullets.push({
+          x: player.x + Math.cos(shotAngle) * 24,
+          y: player.y + Math.sin(shotAngle) * 24,
+          vx, vy,
+          r: weapon.radius,
+          damage: player.damage * weapon.damage,
+          owner: player.id,
+          color: weapon.color
+        });
+      }
     }
 
     function melee(player) {
@@ -1094,6 +1795,39 @@
       }
     }
 
+    function bossSpecialAttack() {
+      if (!boss || boss.dead || boss.level < 2) return;
+      const alive = players.filter(player => player.alive);
+      if (!alive.length) return;
+      alive.sort((a, b) => dist(a, boss) - dist(b, boss));
+      const target = alive[0];
+      const aim = Math.atan2(target.y - boss.y, target.x - boss.x);
+      const count = Math.min(14, 4 + boss.level * 2);
+      const radial = boss.level >= 4;
+      for (let i = 0; i < count; i++) {
+        const angle = radial ? Math.PI * 2 * i / count : aim + (i - (count - 1) / 2) * 0.16;
+        const speed = boss.bulletSpeed * (radial ? 0.68 : 1.12);
+        enemyBullets.push({
+          x: boss.x + Math.cos(angle) * 42,
+          y: boss.y + Math.sin(angle) * 42,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 6 + (boss.level >= 6 ? 1 : 0),
+          damage: boss.damage * (radial ? 0.62 : 0.78),
+          color: boss.palette[2]
+        });
+      }
+      spawnParticles(boss.x, boss.y, boss.palette[2], 12 + boss.level * 2);
+      shakeTime = Math.max(shakeTime, 0.12 + boss.level * 0.018);
+      speakText(boss.name + ' unleashed a special attack.');
+    }
+
+    function spawnCoinDrop() {
+      const x = rand(48, W - 48);
+      const y = rand(70, H - 60);
+      coinDrops.push({ x, y, r: 12, amount: [8, 12, 18][Math.floor(Math.random() * 3)], life: 15 });
+    }
+
     function bossShootControlled() {
       // Boss (player controlled) shoots toward nearest hero
       const alive = players.filter(p => p.alive);
@@ -1135,8 +1869,11 @@
       spawnParticles(boss.x, boss.y, '#ff6b6b', 40);
       spawnParticles(boss.x, boss.y, '#ffd166', 30);
       running = false;
+      campaignReward = awardCampaignVictory();
       recordResult(true);
-      setTimeout(() => showEnd(true, escapeHtml(profile.name || 'Player') + ' defeated Vihaan!'), 700);
+      setTimeout(() => showEnd(true, campaignType
+        ? escapeHtml(profile.name || 'The Cousins') + ' defeated ' + escapeHtml(boss.name) + '!'
+        : escapeHtml(profile.name || 'Player') + ' defeated Vihaan!'), 700);
     }
 
     // -------------------- Update --------------------
@@ -1222,20 +1959,26 @@
           }
         } else {
           // AI movement
-          if (s.moveSpeed > 0) {
+          if (boss.storyMoveSpeed > 0) {
             boss.anger += dt;
-            boss.x = CENTER.x + Math.sin(boss.anger * s.moveSpeed * 2) * 90;
-            boss.y = CENTER.y + Math.cos(boss.anger * s.moveSpeed * 1.6) * 45;
+            boss.x = CENTER.x + Math.sin(boss.anger * boss.storyMoveSpeed * 2) * (90 + boss.level * 4);
+            boss.y = CENTER.y + Math.cos(boss.anger * boss.storyMoveSpeed * 1.6) * (45 + boss.level * 2);
           }
           boss.fireCooldown -= dt;
+          if (boss.level > 0) boss.specialCooldown -= dt;
           if (boss.fireCooldown <= 0) {
             bossShootAI();
             const hpRatio = boss.hp / boss.maxHp;
             boss.fireCooldown = s.fireRate * (0.6 + hpRatio * 0.6);
           }
+          if (boss.level >= 2 && boss.specialCooldown <= 0) {
+            bossSpecialAttack();
+            boss.specialCooldown = Math.max(2.4, 6.5 - boss.level * 0.55);
+          }
         }
       }
       if (boss.hitFlash > 0) boss.hitFlash -= dt;
+      if (boss.introTime > 0) boss.introTime -= dt;
 
       // player bullets
       for (let i = bullets.length - 1; i >= 0; i--) {
@@ -1276,6 +2019,10 @@
             p.hp -= b.damage;
             spawnParticles(p.x, p.y, '#ff8a80', 6);
             hit = true;
+            if (p.hp > 0 && p.hp / p.maxHp <= 0.25 && !p.lowHealthAnnounced) {
+              p.lowHealthAnnounced = true;
+              speakText('Warning. Health is low. Keep moving and find a heal boost.');
+            }
             if (p.hp <= 0) {
               p.hp = 0;
               p.alive = false;
@@ -1304,6 +2051,32 @@
             buffs.splice(i, 1);
             break;
           }
+        }
+      }
+
+      if (campaignType) {
+        coinTimer -= dt;
+        if (coinTimer <= 0) {
+          spawnCoinDrop();
+          coinTimer = rand(11, 16);
+        }
+      }
+      for (let i = coinDrops.length - 1; i >= 0; i--) {
+        const coin = coinDrops[i];
+        coin.life -= dt;
+        if (coin.life <= 0) {
+          coinDrops.splice(i, 1);
+          continue;
+        }
+        for (const player of players) {
+          if (!player.alive || dist(player, coin) >= player.r + coin.r) continue;
+          addCampaignCoins(coin.amount);
+          player.buffText = '+' + coin.amount + ' coins';
+          player.buffTextTime = 1.2;
+          spawnParticles(coin.x, coin.y, '#ffd166', 12);
+          speakText(coin.amount + ' coins collected.');
+          coinDrops.splice(i, 1);
+          break;
         }
       }
 
@@ -1361,62 +2134,167 @@
 
     function drawArena() {
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      const floor = ctx.createRadialGradient(CENTER.x, CENTER.y, 24, CENTER.x, CENTER.y, 620);
+      floor.addColorStop(0, '#39445a');
+      floor.addColorStop(0.52, '#283248');
+      floor.addColorStop(1, '#1a2233');
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(178,208,255,0.045)';
       ctx.lineWidth = 1;
-      for (let x = 0; x < W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      for (let y = 0; y < H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      ctx.strokeStyle = 'rgba(255, 209, 102, 0.15)';
+      for (let x = 10; x < W; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 10; y < H; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(123, 223, 242, .1)';
+      ctx.lineWidth = 1;
+      for (let x = 24; x < W; x += 96) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 80, H); ctx.stroke();
+      }
+
+      const pulse = 0.5 + Math.sin(performance.now() / 900) * 0.18;
+      ctx.strokeStyle = 'rgba(255, 209, 102, ' + (0.12 + pulse * 0.18) + ')';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y, 90, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y, 130, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y, 84, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([8, 12]);
+      ctx.beginPath(); ctx.arc(CENTER.x, CENTER.y, 126, -performance.now() / 5000, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(123, 223, 242, .2)';
+      ctx.lineWidth = 3;
+      roundRect(12, 12, W - 24, H - 24, 18, false, true);
+
+      ctx.fillStyle = 'rgba(255,255,255,.2)';
+      for (let i = 0; i < 16; i++) {
+        const x = (i * 193 + 43) % W;
+        const y = (i * 127 + 31) % H;
+        ctx.beginPath(); ctx.arc(x, y, i % 3 === 0 ? 1.8 : 1, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
     function drawBoss() {
       const b = boss;
       const flash = b.hitFlash > 0;
+      const bob = Math.sin(performance.now() / 240) * 1.8;
       ctx.save();
-      // shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.beginPath(); ctx.ellipse(b.x, b.y + 42, 42, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(b.x, b.y + bob);
+      ctx.scale(b.scale || 1, b.scale || 1);
+      ctx.fillStyle = 'rgba(0,0,0,.32)';
+      ctx.beginPath(); ctx.ellipse(0, 44 - bob, 48, 13, 0, 0, Math.PI * 2); ctx.fill();
 
-      // legs
-      ctx.strokeStyle = flash ? '#fff' : '#8d6e63';
-      ctx.lineWidth = 8; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(b.x - 10, b.y + 18); ctx.lineTo(b.x - 28, b.y + 35); ctx.lineTo(b.x - 10, b.y + 42); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(b.x + 10, b.y + 18); ctx.lineTo(b.x + 28, b.y + 35); ctx.lineTo(b.x + 10, b.y + 42); ctx.stroke();
+      const aura = ctx.createRadialGradient(0, 2, 20, 0, 2, 78);
+      aura.addColorStop(0, b.palette[2]);
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.globalAlpha = 0.18 + Math.min(0.18, b.level * 0.025);
+      ctx.beginPath(); ctx.arc(0, 2, 78, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
 
-      // body
-      ctx.fillStyle = flash ? '#ffffff' : '#e76f51';
-      roundRect(b.x - 22, b.y - 10, 44, 38, 10, true, false);
+      if (b.level >= 2) {
+        ctx.fillStyle = b.palette[1];
+        ctx.beginPath();
+        ctx.moveTo(-14, -43); ctx.lineTo(-29, -59); ctx.lineTo(-24, -31);
+        ctx.quadraticCurveTo(-31, -15, -13, -24); ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(14, -43); ctx.lineTo(29, -59); ctx.lineTo(24, -31);
+        ctx.quadraticCurveTo(31, -15, 13, -24); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = b.palette[2];
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-25, -51); ctx.lineTo(-21, -35); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(25, -51); ctx.lineTo(21, -35); ctx.stroke();
+      }
 
-      // arms
-      ctx.strokeStyle = flash ? '#fff' : '#f4a261';
-      ctx.lineWidth = 7;
-      ctx.beginPath(); ctx.moveTo(b.x - 20, b.y); ctx.lineTo(b.x - 40, b.y + 18); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(b.x + 20, b.y); ctx.lineTo(b.x + 40, b.y + 18); ctx.stroke();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = flash ? '#fff' : b.palette[1];
+      ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(-12, 18); ctx.lineTo(-18, 39); ctx.lineTo(-29, 42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(12, 18); ctx.lineTo(18, 39); ctx.lineTo(29, 42); ctx.stroke();
+      ctx.fillStyle = '#211c28';
+      roundRect(-37, 37, 20, 10, 5, true, false);
+      roundRect(17, 37, 20, 10, 5, true, false);
 
-      // head
-      ctx.fillStyle = flash ? '#ffffff' : '#f1c27d';
-      ctx.beginPath(); ctx.arc(b.x, b.y - 28, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = flash ? '#fff' : b.palette[0];
+      ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(-22, -2); ctx.lineTo(-37, 12); ctx.lineTo(-34, 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(22, -2); ctx.lineTo(37, 12); ctx.lineTo(34, 20); ctx.stroke();
+      ctx.fillStyle = '#f1c27d';
+      ctx.beginPath(); ctx.arc(-35, 21, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(35, 21, 7, 0, Math.PI * 2); ctx.fill();
 
-      // face
-      ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(b.x - 12, b.y - 36); ctx.lineTo(b.x - 4, b.y - 32); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(b.x + 12, b.y - 36); ctx.lineTo(b.x + 4, b.y - 32); ctx.stroke();
-      ctx.fillStyle = '#222';
-      ctx.beginPath(); ctx.arc(b.x - 6, b.y - 28, 2.5, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(b.x + 6, b.y - 28, 2.5, 0, Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(b.x, b.y - 18, 6, 0, Math.PI, false); ctx.stroke();
+      const jacket = ctx.createLinearGradient(-24, -10, 24, 27);
+      jacket.addColorStop(0, flash ? '#fff' : b.palette[0]);
+      jacket.addColorStop(1, flash ? '#ddd' : b.palette[1]);
+      ctx.fillStyle = jacket;
+      roundRect(-25, -12, 50, 39, 13, true, false);
+      ctx.strokeStyle = 'rgba(255,230,200,.55)';
+      ctx.lineWidth = 1.5;
+      roundRect(-25, -12, 50, 39, 13, false, true);
+      ctx.fillStyle = b.level >= 4 ? b.palette[2] : '#ffd166';
+      ctx.beginPath(); ctx.moveTo(-5, -6); ctx.lineTo(0, 3); ctx.lineTo(5, -6); ctx.lineTo(2, 10); ctx.lineTo(-2, 10); ctx.closePath(); ctx.fill();
+      if (b.level >= 3) {
+        ctx.fillStyle = b.palette[2];
+        for (let i = 0; i < Math.min(5, b.level - 1); i++) {
+          ctx.beginPath();
+          ctx.moveTo(-18 + i * 9, 18); ctx.lineTo(-14 + i * 9, 29 + (i % 2) * 4); ctx.lineTo(-9 + i * 9, 18);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.fillStyle = '#46313a';
+      roundRect(-23, 18, 46, 8, 3, true, false);
+      ctx.fillStyle = '#ffd166';
+      roundRect(-4, 17, 8, 9, 2, true, false);
 
-      // name
+      ctx.fillStyle = '#d5a467';
+      ctx.beginPath(); ctx.arc(-21, -22, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(21, -22, 6, 0, Math.PI * 2); ctx.fill();
+      const skin = ctx.createLinearGradient(-14, -43, 14, -4);
+      skin.addColorStop(0, flash ? '#fff' : '#ffd493');
+      skin.addColorStop(1, flash ? '#ddd' : '#d58c60');
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.ellipse(0, -25, 20, 23, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#312530';
+      ctx.beginPath();
+      ctx.moveTo(-20, -29); ctx.quadraticCurveTo(-20, -51, -2, -48);
+      ctx.quadraticCurveTo(18, -50, 20, -29); ctx.lineTo(12, -34);
+      ctx.lineTo(5, -30); ctx.lineTo(-4, -35); ctx.lineTo(-13, -30); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = b.level >= 4 ? b.palette[2] : '#432a2a';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-14, -31); ctx.lineTo(-4, -28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, -31); ctx.lineTo(4, -28); ctx.stroke();
+      ctx.fillStyle = '#241e28';
+      ctx.beginPath(); ctx.ellipse(-8, -24, 2.6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(8, -24, 2.6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      if (b.level >= 3) {
+        ctx.save();
+        ctx.shadowColor = b.palette[2];
+        ctx.shadowBlur = 12 + b.level;
+        ctx.fillStyle = b.palette[2];
+        ctx.beginPath(); ctx.arc(-8, -24, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, -24, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.strokeStyle = '#7b3b3d';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-6, -12); ctx.quadraticCurveTo(0, -17, 6, -12); ctx.stroke();
+
       ctx.fillStyle = '#ffd166';
       ctx.font = 'bold 14px Segoe UI';
       ctx.textAlign = 'center';
-      ctx.fillText(boss.controlled ? 'VIHAAN (P2)' : 'VIHAAN (Boss)', b.x, b.y - 58);
+      ctx.fillText(boss.controlled ? 'VIHAAN (P2)' : b.name.toUpperCase(), 0, -61);
       ctx.fillStyle = '#cfd6e4';
       ctx.font = '12px Segoe UI';
-      ctx.fillText('Mode: ' + MODE_SETTINGS[gameMode].label + (boss.controlled ? ' / PVP' : ''), b.x, b.y + 64);
+      ctx.fillText(boss.controlled ? 'PLAYER-CONTROLLED BOSS' : b.title, 0, 64);
+      if (b.introTime > 0 && b.quote) {
+        ctx.fillStyle = 'rgba(10,13,22,.86)';
+        roundRect(-105, -91, 210, 24, 8, true, false);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'italic 11px Segoe UI';
+        ctx.fillText('“' + b.quote + '”', 0, -75, 196);
+      }
       ctx.restore();
     }
 
@@ -1431,26 +2309,80 @@
         return;
       }
       ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,0.2)';
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 20, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+      const step = Math.sin(performance.now() / 105 + p.id) * 1.6;
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(0,0,0,.32)';
+      ctx.beginPath(); ctx.ellipse(0, 20, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 22 + Math.sin(performance.now() / 230) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
 
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#20283a';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-7, 9); ctx.lineTo(-9 + step, 17); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, 9); ctx.lineTo(9 - step, 17); ctx.stroke();
+      ctx.fillStyle = '#111827';
+      roundRect(-15 + step, 13, 11, 6, 3, true, false);
+      roundRect(4 - step, 13, 11, 6, 3, true, false);
 
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.facing.x * 18, p.y + p.facing.y * 18); ctx.stroke();
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(-17, 2 + step); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10, -5); ctx.lineTo(17, 2 - step); ctx.stroke();
+      ctx.fillStyle = '#f2c99b';
+      ctx.beginPath(); ctx.arc(-17, 3 + step, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(17, 3 - step, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      const suit = ctx.createLinearGradient(-13, -8, 13, 14);
+      suit.addColorStop(0, '#ffffff');
+      suit.addColorStop(.15, p.color);
+      suit.addColorStop(1, p.id === 1 ? '#286090' : '#237a58');
+      ctx.fillStyle = suit;
+      roundRect(-12, -8, 24, 23, 8, true, false);
+      ctx.strokeStyle = 'rgba(255,255,255,.7)';
+      ctx.lineWidth = 1.5;
+      roundRect(-12, -8, 24, 23, 8, false, true);
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(0, 2, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.fillRect(-1, 7, 2, 4);
+
+      const skin = ctx.createLinearGradient(-11, -25, 11, -5);
+      skin.addColorStop(0, '#ffe0b5');
+      skin.addColorStop(1, '#cf916c');
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.ellipse(0, -15, 11, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.id === 1 ? '#183c66' : '#155a48';
+      ctx.beginPath(); ctx.arc(0, -18, 11, Math.PI, Math.PI * 2); ctx.lineTo(11, -17); ctx.quadraticCurveTo(0, -12, -11, -17); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-8, -17); ctx.lineTo(8, -17); ctx.stroke();
+      const lookX = clamp(p.facing.x * 2.5, -2.5, 2.5);
+      const lookY = clamp(p.facing.y * 1.5, -1.5, 1.5);
+      ctx.fillStyle = '#172033';
+      ctx.beginPath(); ctx.arc(-4 + lookX, -14 + lookY, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(4 + lookX, -14 + lookY, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.45)';
+      ctx.beginPath(); ctx.ellipse(-5, -19, 3, 1.5, -.2, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = '#fff';
       ctx.font = 'bold 12px Segoe UI';
       ctx.textAlign = 'center';
-      const label = p.id === 1 ? (profile.name ? profile.name.slice(0, 10) : 'P1') : 'P2';
-      ctx.fillText(label, p.x, p.y - 26);
+      const label = (p.name || (p.id === 1 ? 'P1' : 'P2')).slice(0, 12);
+      ctx.shadowColor = 'rgba(0,0,0,.8)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(label, 0, -32);
 
       if (p.buffTextTime > 0) {
         ctx.fillStyle = '#fff59d';
         ctx.font = 'bold 12px Segoe UI';
-        ctx.fillText(p.buffText, p.x, p.y - 42);
+        ctx.fillText(p.buffText, 0, -46);
       }
       ctx.restore();
     }
@@ -1478,7 +2410,7 @@
 
     function drawBullet(b, enemy) {
       ctx.save();
-      ctx.fillStyle = enemy ? '#ff6b6b' : b.color;
+      ctx.fillStyle = enemy ? (b.color || (boss && boss.palette ? boss.palette[2] : '#ff6b6b')) : b.color;
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
       if (enemy) {
         ctx.strokeStyle = '#ffcccb'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -1489,12 +2421,37 @@
       ctx.restore();
     }
 
+    function drawCoin(coin) {
+      ctx.save();
+      const pulse = 1 + Math.sin(performance.now() / 120 + coin.x) * .1;
+      ctx.translate(coin.x, coin.y);
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = '#ffd166';
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = '#ffdb69';
+      ctx.beginPath(); ctx.arc(0, 0, coin.r, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#fff4bd';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#875514';
+      ctx.font = 'bold 14px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('¢', 0, 1);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px Segoe UI';
+      ctx.fillText('+' + coin.amount, 0, -20);
+      ctx.restore();
+    }
+
     function drawHUD() {
       const barW = Math.min(420, W - 40);
       const barH = 22;
       const x = (W - barW) / 2;
       const y = 16;
-      drawHealthBar(x, y, barW, barH, Math.max(0, boss.hp), boss.maxHp, '#ef476f', 'VIHAAN HP:');
+      const bossColor = boss.palette ? boss.palette[2] : '#ef476f';
+      drawHealthBar(x, y, barW, barH, Math.max(0, boss.hp), boss.maxHp, bossColor, boss.name.toUpperCase() + ' HP:');
 
       for (let i = 0; i < players.length; i++) {
         const p = players[i];
@@ -1510,7 +2467,17 @@
       const modeLabel = MODE_SETTINGS[gameMode].label + ' / ' + playMode.toUpperCase();
       ctx.fillText('Mode: ' + modeLabel, 20, 24);
       ctx.textAlign = 'right';
-      ctx.fillText('Buffs: ' + buffs.length, W - 20, 24);
+      ctx.fillText('Buffs: ' + buffs.length + (campaignType ? ' · 🪙 ' + campaign.coins : ''), W - 20, 24);
+      if (campaignType) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#ffd166';
+        ctx.fillText('LV ' + campaign.level + ' · ' + (WEAPONS[campaign.equippedWeapon] || WEAPONS.sidearm).name, 20, 44);
+      }
+      if (net.enabled && net.role) {
+        ctx.fillStyle = net.connected ? '#a8f0b0' : '#ffd166';
+        ctx.textAlign = 'right';
+        ctx.fillText(net.connected ? 'ONLINE · ' + net.role.toUpperCase() : 'RECONNECTING…', W - 20, 44);
+      }
       ctx.restore();
     }
 
@@ -1521,13 +2488,14 @@
 
       drawArena();
       for (const bf of buffs) drawBuff(bf);
+      for (const coin of coinDrops) drawCoin(coin);
       if (!boss.dead) drawBoss();
       else {
         ctx.save();
         ctx.fillStyle = '#ffd166';
         ctx.font = 'bold 22px Segoe UI';
         ctx.textAlign = 'center';
-        ctx.fillText('💥 VIHAAN DOWN! 💥', boss.x, boss.y);
+        ctx.fillText('💥 ' + boss.name.toUpperCase() + ' DEFEATED! 💥', boss.x, boss.y);
         ctx.restore();
       }
       for (const p of players) drawPlayer(p);
@@ -1549,6 +2517,9 @@
         ? 'P1: WASD+Space+F  |  Vihaan(P2): Arrows+Enter+L (power)' + (playMode === 'online-pvp' ? '  [Online PVP]' : '')
         : (playMode === 'solo' ? 'P1: WASD/Arrows move + Space/Enter shoot + F/L melee' : 'P1: WASD+Space+F  |  P2: Arrows+Enter+L' + (playMode === 'online-coop' ? '  [Online Co-op]' : ''));
       ctx.fillText(hint, W / 2, H - 8);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(255,255,255,.62)';
+      ctx.fillText('H: GUIDE  ·  ESC: LOBBY', W - 20, 62);
       ctx.restore();
 
       ctx.restore();
@@ -1603,6 +2574,8 @@
 
     // -------------------- Init --------------------
     setupTouchControls();
+    updateVoiceUI();
+    loadCampaign();
     loadProfile();
     drawIdlePreview();
     // Auto-sign-in behavior: if profile already saved, show a friendly message
