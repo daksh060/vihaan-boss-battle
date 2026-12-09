@@ -274,6 +274,33 @@
       cursor: pointer;
     }
     .room-action:hover { background: #3b4867; }
+    .online-lobby {
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid rgba(123,223,242,.3);
+      border-radius: 12px;
+      background: rgba(13,17,27,.56);
+      text-align: left;
+    }
+    .online-lobby[hidden] { display: none; }
+    .lobby-roster { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .lobby-player { padding: 7px 10px; border: 1px solid #3c526a; border-radius: 9px; background: #1b2638; color: #e9f4ff; font-size: 12px; }
+    .lobby-player.ready { border-color: #58d68d; color: #a8f0b0; }
+    .lobby-chat {
+      height: 150px;
+      overflow-y: auto;
+      padding: 8px;
+      border: 1px solid #39465f;
+      border-radius: 8px;
+      background: #101521;
+      font-size: 12px;
+      scroll-behavior: smooth;
+    }
+    .lobby-chat p { margin: 4px 0 !important; overflow-wrap: anywhere; }
+    .chat-compose { display: flex; gap: 7px; margin-top: 8px; }
+    .chat-compose input { min-width: 0; flex: 1; }
+    .quick-reactions { display: flex; gap: 5px; margin-top: 7px; }
+    .quick-reactions button { padding: 5px 9px; }
     .lobby-note { border-left: 3px solid #7bdff2; padding: 7px 10px; text-align: left; background: rgba(123,223,242,.06); border-radius: 0 7px 7px 0; }
     .campaign-hero {
       position: relative;
@@ -556,6 +583,23 @@
         </div>
         <p class="small lobby-note">Host creates a room and shares the invite link or 6-character code. Your friend enters the code, then the host picks a difficulty and starts the match.</p>
         <p class="small" id="roomCodeDisplay" aria-live="polite"></p>
+        <div id="onlineLobby" class="online-lobby" hidden>
+          <b>🤝 Party lobby</b>
+          <div id="lobbyRoster" class="lobby-roster" aria-live="polite"></div>
+          <div id="guestReadyArea" hidden><button id="readyButton" class="primary green" onclick="toggleOnlineReady()">READY UP</button></div>
+          <div class="section-title">💬 Party chat</div>
+          <div id="lobbyChat" class="lobby-chat" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <div class="chat-compose">
+            <input id="chatInput" type="text" maxlength="120" placeholder="Say something to your teammate…" aria-label="Party chat message" />
+            <button id="sendChatButton" class="primary blue" onclick="sendLobbyChat()">Send</button>
+          </div>
+          <div class="quick-reactions" aria-label="Quick reactions">
+            <button class="room-action" onclick="sendLobbyChat('⚔️ Ready to fight!')">⚔️ Fight!</button>
+            <button class="room-action" onclick="sendLobbyChat('👏 Nice move!')">👏 Nice!</button>
+            <button class="room-action" onclick="sendLobbyChat('💪 We got this!')">💪 We got this!</button>
+          </div>
+          <p class="small">Messages are sent directly to your connected teammate and are not saved.</p>
+        </div>
         <p class="small">Online play uses peer-to-peer connections and needs an internet connection. If a network blocks WebRTC, local modes still work.</p>
       </section>
 
@@ -932,7 +976,14 @@
       connected: false,
       lastStateSent: 0,
       lastInputSent: 0,
-      connectionTimer: null
+      connectionTimer: null,
+      localName: 'Player',
+      hostName: 'Host',
+      guestName: 'Guest',
+      guestReady: false,
+      ready: false,
+      lastChatSent: 0,
+      lastChatReceived: 0
     };
 
     function setNetStatus(text) {
@@ -953,7 +1004,83 @@
           roomEl.innerHTML = '';
         }
       }
+      updateOnlineLobby();
     }
+
+    function updateOnlineLobby() {
+      const lobby = document.getElementById('onlineLobby');
+      const roster = document.getElementById('lobbyRoster');
+      const readyArea = document.getElementById('guestReadyArea');
+      const readyButton = document.getElementById('readyButton');
+      if (!lobby || !roster || !readyArea || !readyButton) return;
+      lobby.hidden = !net.enabled || !net.role;
+      if (lobby.hidden) return;
+      const hostReady = net.role === 'host';
+      const guestConnected = net.connected;
+      const guestName = net.role === 'host' ? net.guestName : net.connected ? net.localName : 'Waiting for player…';
+      roster.replaceChildren();
+      const addPlayer = (name, label, isReady) => {
+        const chip = document.createElement('span');
+        chip.className = 'lobby-player' + (isReady ? ' ready' : '');
+        chip.textContent = (isReady ? '✅ ' : '🕒 ') + name + ' · ' + label + (isReady ? ' · Ready' : ' · Waiting');
+        roster.appendChild(chip);
+      };
+      addPlayer(net.role === 'host' ? net.localName : net.hostName, 'Host', hostReady);
+      addPlayer(guestName, 'Guest', guestConnected && (net.role === 'host' ? net.guestReady : net.ready));
+      readyArea.hidden = net.role !== 'guest';
+      readyButton.disabled = !net.connected;
+      readyButton.textContent = net.ready ? 'CANCEL READY' : 'READY UP';
+      readyButton.classList.toggle('gray', net.ready);
+      document.getElementById('chatInput').disabled = !net.connected;
+      document.getElementById('sendChatButton').disabled = !net.connected;
+      lobby.querySelectorAll('.quick-reactions button').forEach(button => { button.disabled = !net.connected; });
+    }
+
+    function appendLobbyChat(name, text, system) {
+      const log = document.getElementById('lobbyChat');
+      if (!log) return;
+      const row = document.createElement('p');
+      if (system) {
+        row.className = 'small';
+        row.textContent = text;
+      } else {
+        const sender = document.createElement('b');
+        sender.textContent = name + ': ';
+        row.append(sender, document.createTextNode(text));
+      }
+      log.appendChild(row);
+      while (log.childElementCount > 30) log.firstElementChild.remove();
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function cleanLobbyText(value, limit) {
+      return Array.from(String(value || '').slice(0, 256).replace(/[\u0000-\u001f\u007f]/g, ' ').trim()).slice(0, limit).join('');
+    }
+
+    function sendLobbyChat(message) {
+      const input = document.getElementById('chatInput');
+      const raw = typeof message === 'string' ? message : input.value;
+      const text = cleanLobbyText(raw, 120);
+      if (!text || !net.connected) return false;
+      const now = performance.now();
+      if (now - net.lastChatSent < 700) return false;
+      net.lastChatSent = now;
+      sendNet({ type: 'chat', name: net.localName, text });
+      appendLobbyChat(net.localName, text, false);
+      if (typeof message !== 'string') input.value = '';
+      return true;
+    }
+    window.sendLobbyChat = sendLobbyChat;
+
+    function toggleOnlineReady() {
+      if (net.role !== 'guest' || !net.connected) return false;
+      net.ready = !net.ready;
+      sendNet({ type: 'ready', ready: net.ready });
+      updateOnlineLobby();
+      appendLobbyChat('Party', net.ready ? net.localName + ' is ready.' : net.localName + ' is not ready yet.', true);
+      return true;
+    }
+    window.toggleOnlineReady = toggleOnlineReady;
 
     function makeRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1023,7 +1150,15 @@
       net.enabled = false;
       net.role = null;
       net.roomCode = '';
+      net.localName = profile.name || 'Player';
+      net.hostName = 'Host';
+      net.guestName = 'Guest';
+      net.guestReady = false;
+      net.ready = false;
+      net.lastChatSent = 0;
+      net.lastChatReceived = 0;
       remoteKeys = {};
+      document.getElementById('lobbyChat').replaceChildren();
       setNetStatus('Offline (local mode)');
       if (!silent) msgEl.textContent = 'Online disconnected. Local modes still available.';
     }
@@ -1062,6 +1197,11 @@
           running = false;
           showEnd(false, 'Host disconnected.');
         }
+        net.guestName = 'Guest';
+        net.guestReady = false;
+        net.ready = false;
+        updateOnlineLobby();
+        appendLobbyChat('Party', 'Your teammate disconnected.', true);
       });
       conn.on('error', (err) => {
         console.error('Connection error', err);
@@ -1076,6 +1216,10 @@
       net.roomCode = code;
       net.role = 'host';
       net.enabled = true;
+      net.localName = cleanLobbyText(profile.name || 'Host', 24);
+      net.guestName = 'Guest';
+      net.guestReady = false;
+      net.ready = true;
       const peerId = 'vihaan-game-' + code.toLowerCase();
       setNetStatus('Creating room...');
 
@@ -1098,7 +1242,7 @@
           setNetStatus('Player connected! Choose mode to start.');
           msgEl.textContent = 'Guest joined. Pick an online mode to start (Co-op or Play as Vihaan).';
           // Send welcome
-          try { conn.send({ type: 'welcome', roomCode: code, hostName: profile.name || 'Host' }); } catch (_) {}
+          try { conn.send({ type: 'welcome', roomCode: code, hostName: net.localName }); } catch (_) {}
         });
       });
       peer.on('error', (err) => {
@@ -1131,6 +1275,8 @@
       net.roomCode = code;
       net.role = 'guest';
       net.enabled = true;
+      net.localName = cleanLobbyText(profile.name || 'Guest', 24);
+      net.ready = false;
       setNetStatus('Connecting to room ' + code + '...');
 
       const peer = new Peer(undefined, { debug: 0 });
@@ -1160,7 +1306,7 @@
           net.connected = true;
           setNetStatus('Connected to host. Waiting for host to start...');
           msgEl.textContent = 'Connected! Waiting for host to choose mode.';
-          try { conn.send({ type: 'hello', name: profile.name || 'Guest' }); } catch (_) {}
+          try { conn.send({ type: 'hello', name: net.localName }); } catch (_) {}
         });
       });
       peer.on('error', (err) => {
@@ -1189,14 +1335,42 @@
       if (!data || typeof data !== 'object') return;
       if (net.role === 'host') {
         if (data.type === 'hello') {
-          msgEl.textContent = (data.name || 'Guest') + ' joined. Choose mode to start.';
+          net.guestName = cleanLobbyText(data.name || 'Guest', 24) || 'Guest';
+          net.guestReady = false;
+          updateOnlineLobby();
+          appendLobbyChat('Party', net.guestName + ' joined the room.', true);
+          msgEl.textContent = net.guestName + ' joined. Choose a mode to start.';
+        }
+        if (data.type === 'ready') {
+          net.guestReady = data.ready === true;
+          updateOnlineLobby();
+          appendLobbyChat('Party', net.guestName + (net.guestReady ? ' is ready.' : ' is not ready yet.'), true);
+        }
+        if (data.type === 'chat') {
+          const now = performance.now();
+          if (typeof data.text === 'string' && now - net.lastChatReceived >= 700) {
+            net.lastChatReceived = now;
+            const text = cleanLobbyText(data.text, 120);
+            if (text) appendLobbyChat(net.guestName, text, false);
+          }
         }
         if (data.type === 'input') {
           remoteKeys = data.keys || {};
         }
       } else if (net.role === 'guest') {
         if (data.type === 'welcome') {
+          net.hostName = cleanLobbyText(data.hostName || 'Host', 24) || 'Host';
           msgEl.textContent = 'Connected to host. Waiting for game start...';
+          updateOnlineLobby();
+          appendLobbyChat('Party', 'Connected to ' + net.hostName + '.', true);
+        }
+        if (data.type === 'chat') {
+          const now = performance.now();
+          if (typeof data.text === 'string' && now - net.lastChatReceived >= 700) {
+            net.lastChatReceived = now;
+            const text = cleanLobbyText(data.text, 120);
+            if (text) appendLobbyChat(net.hostName, text, false);
+          }
         }
         if (data.type === 'start') {
           // Host started game
@@ -1886,6 +2060,15 @@
         btn.addEventListener('contextmenu', e => e.preventDefault());
       });
       touchControls.querySelector('[data-medkit-use]').addEventListener('click', useMedkit);
+    }
+
+    function setupLobbyChat() {
+      document.getElementById('chatInput').addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          sendLobbyChat();
+        }
+      });
     }
 
     function isDown(key) {
@@ -2839,6 +3022,7 @@
 
     // -------------------- Init --------------------
     setupTouchControls();
+    setupLobbyChat();
     updateVoiceUI();
     loadCampaign();
     loadProfile();

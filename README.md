@@ -22,6 +22,8 @@ A man (Vihaan) is sitting in the middle. Players must defeat him. When he is def
   - **2P Co-op vs Boss** (local, same device)
   - **Play as Vihaan (PVP)** (local, P1 hero vs P2 controls Vihaan)
   - **Online Multiplayer (P2P room code)** using PeerJS (host/guest), with shareable invite links, room-code validation, and connection status/timeouts
+  - Online party lobby with host/guest presence, a guest ready-up toggle, and room-only chat with quick reactions.
+  - Party chat messages are limited to 120 characters, displayed as text, sent directly to the connected peer, and not saved.
   - Animated, hand-drawn canvas characters, a layered arena, glows, and responsive combat HUD.
   - Built-in controls-and-tips guide, with `H` to reopen during a match and `Esc` to return to the lobby.
   - Optional spoken controls and gameplay callouts using the browser's built-in text-to-speech voices. Voice preference is saved locally; no microphone, audio upload, or account is used.
@@ -54,6 +56,7 @@ A man (Vihaan) is sitting in the middle. Players must defeat him. When he is def
 Online mode uses [PeerJS](https://github.com/peers/peerjs) (WebRTC P2P) via CDN.
 - **Host**: click **Create Online Room**, then share the room code or copyable invite link.
 - **Guest**: open the invite link (which prefills the room code) or enter the 6-character code and click **Join Room**.
+- The party lobby shows who is connected; guests can ready up, and both players can chat or send quick reactions before the match.
 - Once connected, the host chooses a difficulty and starts Co-op or PVP. The host runs the authoritative game simulation; the guest sends controls and receives game state.
 - Online play works best over HTTPS. Both players need internet access, and some networks may block WebRTC. Local modes remain available if online play cannot connect.
 - Room codes contain six letters/numbers and omit easily confused characters (`I`, `O`, `0`, and `1`).
