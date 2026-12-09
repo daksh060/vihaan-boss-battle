@@ -9,7 +9,9 @@ A man (Vihaan) is sitting in the middle. Players must defeat him. When he is def
 
 ## Features
 - Works on **PC and mobile** (keyboard + touch controls).
-- **Optional player profile** with auto sign-in (saved only in browser `localStorage`; no account needed to play).
+- A staged start flow: illustrated title screen → player name/email profile → adventure selection.
+- Player name and email are saved only in browser `localStorage`. This is a local profile, not an online account; no profile data is sent to the game or other players.
+- A separate supply shop for weapons, health upgrades, med kits, and revive kits.
 - **Browser/device auto-detection** shown in UI.
 - **3 boss difficulty modes**:
   - **Pagal** (Easy)
@@ -24,12 +26,15 @@ A man (Vihaan) is sitting in the middle. Players must defeat him. When he is def
   - Built-in controls-and-tips guide, with `H` to reopen during a match and `Esc` to return to the lobby.
   - Optional spoken controls and gameplay callouts using the browser's built-in text-to-speech voices. Voice preference is saved locally; no microphone, audio upload, or account is used.
 - Boss attacks players, players have health bars.
-- Buff pickups: 💚 Heal, ⚡ Speed, 🔥 Damage.
+- Battle pickups: 💚 health (+30), ⚡ speed, 🔥 damage, and 🛡️ a temporary damage-reducing shield.
+- Buy a **Field Med Kit** with campaign coins and use it in a campaign battle with `Q` (or tap **MED** on mobile); it restores up to 60 health.
+- A **Phoenix Revive Kit** automatically revives a knocked-out campaign player once with 45% health and brief invulnerability.
 - Win/loss stats saved locally.
 
 ## Controls
 ### PC
 - **P1:** `W A S D` move, `Space` shoot, `F` melee
+- **Campaign supply:** `Q` use one purchased med kit on Player 1.
 - **P2 / Vihaan (PVP):** Arrow keys move, `Enter` shoot/attack, `L` melee/power
 - **Solo:** P1 can also use Arrow keys + Enter + L
 - **Game guide:** press `H` or select **Controls & tips**.
@@ -38,7 +43,12 @@ A man (Vihaan) is sitting in the middle. Players must defeat him. When he is def
 
 ### Mobile
 - On-screen touch buttons appear automatically.
-- Left side controls P1, right side controls P2/Vihaan.
+- Left side controls P1 (including the **MED** kit button), right side controls P2/Vihaan.
+
+## Getting started
+1. Select **Start Your Adventure** on the illustrated title screen.
+2. Enter a player name and a valid email address, then choose **Save Profile & Continue**. The profile stays on that browser and device; it is not an account or sign-in service.
+3. Choose Story Mode, The Cousins, an arcade mode, or online play. Open **Supply & Gear Shop** to spend campaign coins on gear and battle supplies.
 
 ## Online Multiplayer
 Online mode uses [PeerJS](https://github.com/peers/peerjs) (WebRTC P2P) via CDN.

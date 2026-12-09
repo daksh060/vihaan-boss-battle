@@ -153,12 +153,52 @@
       border: 1px solid rgba(255, 209, 102, .68);
       border-radius: 18px;
       padding: 24px 22px;
-      max-width: 740px;
+      max-width: 900px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
       width: 100%;
       text-align: center;
       box-shadow: 0 18px 60px rgba(0,0,0,.65), 0 0 45px rgba(255,209,102,.08);
       margin: auto;
     }
+    .screen[hidden], #shopPanel[hidden] { display: none !important; }
+    .screen { animation: screen-arrive .24s ease both; }
+    @keyframes screen-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .splash-screen { max-width: 650px; margin: 0 auto; }
+    .splash-art {
+      display: block;
+      width: min(100%, 520px);
+      height: auto;
+      margin: 10px auto 16px;
+      border: 1px solid rgba(123,223,242,.23);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #1a2437, #101521);
+      box-shadow: 0 16px 38px rgba(0,0,0,.32);
+    }
+    .eyebrow { color: #7bdff2 !important; font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .splash-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .battle-banner {
+      display: grid;
+      grid-template-columns: minmax(0,1.3fr) minmax(180px,.7fr);
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 14px;
+      padding: 12px 16px;
+      border: 1px solid rgba(123,223,242,.26);
+      border-radius: 14px;
+      background: radial-gradient(ellipse at 86% 20%, rgba(239,71,111,.18), transparent 36%), linear-gradient(125deg,#222e45,#151b2a);
+      text-align: left;
+    }
+    .battle-banner svg { display: block; width: 100%; max-height: 135px; }
+    .battle-banner h3 { margin: 0; color: #ffd166; }
+    .battle-banner p { margin: 5px 0 0 !important; }
+    .shop-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; text-align: left; }
+    .shop-category { margin: 18px 0 6px; color: #7bdff2; text-align: left; font-size: 14px; }
+    .shop-card { min-height: 118px; }
+    .shop-card .shop-price { display: block; margin-top: 7px; color: #ffe6a4; font-weight: 700; }
+    .supply-card { border-color: rgba(123,223,242,.32); }
+    .supply-card.revive-card { border-color: rgba(239,71,111,.38); }
+    .shop-card button { min-width: 120px; }
     #card h2 { margin: 0 0 8px; color: #ffd166; font-size: 30px; }
     #card p { color: #d7dce6; line-height: 1.55; margin: 8px 0; }
     .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
@@ -274,6 +314,8 @@
       #gameTools { justify-content: flex-start; }
       #card h2 { font-size: 24px; }
       #card { padding: 20px 14px; }
+      .battle-banner { grid-template-columns: 1fr; text-align: center; }
+      .battle-banner svg { max-height: 110px; }
       .tbtn { min-width: 48px; min-height: 48px; font-size: 16px; }
       .dpad { grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; }
       .field { min-width: min(220px, 100%); }
@@ -325,7 +367,7 @@
     <div id="hud">
       <div class="panel" id="p1Help"><b>P1 (Blue)</b><br/>PC: W A S D + Space shoot + F melee</div>
       <div class="panel" id="p2Help"><b>P2 (Green)</b><br/>PC: Arrows + Enter shoot + L melee</div>
-      <div class="panel"><b>Buffs</b><br/>💚 Heal &nbsp; ⚡ Speed &nbsp; 🔥 Damage (walk over them)</div>
+      <div class="panel"><b>Battle boosts</b><br/>💚 Med orb: +30 HP &nbsp; ⚡ Speed &nbsp; 🔥 Damage &nbsp; 🛡️ Shield</div>
     </div>
 
     <!-- Mobile touch controls -->
@@ -349,6 +391,7 @@
           <div class="touch-label">P1 Actions</div>
           <button class="tbtn shoot" data-k=" ">SHOOT</button>
           <button class="tbtn melee" data-k="f">MELEE</button>
+          <button class="tbtn" data-medkit-use type="button" aria-label="Use med kit">🧰 MED</button>
         </div>
       </div>
       <div class="touch-side">
@@ -383,29 +426,87 @@
         <span class="small">When he is defeated: "Vihaan is mad 😡 he cannot do anything."</span>
       </p>
 
-      <div id="signinSection">
-        <div class="section-title">Player Sign-in</div>
-        <p class="small" style="margin-top:0;">Optional profile saved only in this browser. You can play without signing in.</p>
+      <section id="splashScreen" class="screen splash-screen">
+        <p class="eyebrow">A family legend. Seven rivals. One arena.</p>
+        <svg class="splash-art" viewBox="0 0 720 330" role="img" aria-label="Original illustration of a hero facing a powerful boss in a glowing arena">
+          <defs>
+            <linearGradient id="arenaSky" x2="0" y2="1"><stop stop-color="#273b5d"/><stop offset="1" stop-color="#121827"/></linearGradient>
+            <linearGradient id="bossCape" x2="1" y2="1"><stop stop-color="#9e315b"/><stop offset="1" stop-color="#411e4a"/></linearGradient>
+            <radialGradient id="arenaGlow"><stop stop-color="#ffd166" stop-opacity=".5"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+            <filter id="softGlow"><feGaussianBlur stdDeviation="9"/></filter>
+          </defs>
+          <rect width="720" height="330" rx="16" fill="url(#arenaSky)"/>
+          <circle cx="360" cy="173" r="148" fill="none" stroke="#7bdff2" stroke-opacity=".13" stroke-width="2"/>
+          <circle cx="360" cy="173" r="110" fill="none" stroke="#ffd166" stroke-opacity=".16" stroke-width="2"/>
+          <ellipse cx="360" cy="248" rx="270" ry="43" fill="url(#arenaGlow)"/>
+          <path d="M75 276H645M132 254H588M177 231H543" stroke="#7bdff2" stroke-opacity=".2" stroke-width="2"/>
+          <path d="M360 31 375 67 414 72 385 99 393 138 360 119 327 138 335 99 306 72 345 67Z" fill="#ffd166" opacity=".8" filter="url(#softGlow)"/>
+          <path d="M360 40 371 70 402 74 379 95 385 125 360 110 335 125 341 95 318 74 349 70Z" fill="#ffd166"/>
+          <ellipse cx="484" cy="268" rx="72" ry="13" fill="#070b14" opacity=".55"/>
+          <path d="M422 255 Q425 185 452 160 L451 132 470 148 481 112 493 146 514 131 510 165 Q540 201 544 255Z" fill="url(#bossCape)" stroke="#d66a9d" stroke-width="3"/>
+          <path d="M446 180 Q481 153 519 180 L512 222 453 222Z" fill="#33304d"/>
+          <path d="m457 179 18 5-15 9Zm48 0-18 5 15 9Z" fill="#ff86bd"/>
+          <path d="M470 202h28" stroke="#ffb5d2" stroke-width="4" stroke-linecap="round"/>
+          <path d="m452 157-26-19 7 31Zm58-4 23-25-3 38Z" fill="#e9b9cf"/>
+          <ellipse cx="222" cy="268" rx="47" ry="10" fill="#070b14" opacity=".55"/>
+          <path d="M183 251 194 188 214 169 239 177 256 216 248 257Z" fill="#2f91c7" stroke="#8be7ff" stroke-width="3"/>
+          <path d="m202 188 19-17 19 17-11 20h-18Z" fill="#f3c9a6"/>
+          <path d="m202 187 8-20 23 3 12 20-16-9-17 4Z" fill="#283248"/>
+          <path d="m206 211-34 34m73-30 27 17" stroke="#8be7ff" stroke-width="9" stroke-linecap="round"/>
+          <path d="m203 250-8 22m41-18 8 18" stroke="#d7e7ff" stroke-width="11" stroke-linecap="round"/>
+          <path d="m274 218 33-31" stroke="#7bdff2" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="313" cy="181" r="8" fill="#d8fbff" filter="url(#softGlow)"/>
+          <path d="M60 295H660" stroke="#ffd166" stroke-opacity=".32" stroke-width="2"/>
+          <text x="58" y="52" fill="#d9e8ff" opacity=".8" font-size="12" font-family="Segoe UI, sans-serif" letter-spacing="3">THE COUSINS · SHADOW RISING</text>
+        </svg>
+        <h3>Ready to enter the arena?</h3>
+        <p>Build your hero, choose your path, and take on the Cousins one boss at a time.</p>
+        <div class="splash-actions">
+          <button class="primary" onclick="beginJourney()">START YOUR ADVENTURE</button>
+          <button class="tool-btn" onclick="openControlsGuide()">How to play</button>
+        </div>
+        <p class="small">Free to play · keyboard, touch, local co-op & online rooms</p>
+      </section>
+
+      <section id="signinSection" class="screen" hidden>
+        <p class="eyebrow">First, create your local player profile</p>
+        <div class="section-title">Who is entering the arena?</div>
+        <p class="small" style="margin-top:0;">Your name and email are saved only in this browser profile. This is a local game profile, not an online account.</p>
         <div class="row">
           <div class="field">
-            <label for="playerName">Name</label>
-            <input id="playerName" type="text" placeholder="Your name" autocomplete="name" />
+            <label for="playerName">Player name</label>
+            <input id="playerName" type="text" placeholder="Choose your hero name" autocomplete="name" required />
           </div>
           <div class="field">
-            <label for="playerEmail">Email</label>
-            <input id="playerEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+            <label for="playerEmail">Email address</label>
+            <input id="playerEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
           </div>
         </div>
         <div class="row">
-          <button class="primary green" onclick="saveProfile()">Save & Continue</button>
+          <button class="tool-btn" onclick="showStartScreen()">Back</button>
+          <button class="primary green" onclick="saveProfile()">SAVE PROFILE & CONTINUE</button>
         </div>
-        <div id="signinNote"></div>
-      </div>
+        <div id="signinNote" role="status" aria-live="polite"></div>
+      </section>
 
-      <div class="divider"></div>
-
-      <div id="modeSection">
-        <div class="section-title">Choose Your Adventure</div>
+      <section id="modeSection" class="screen" hidden>
+        <p class="eyebrow">Choose your next chapter</p>
+        <div class="battle-banner">
+          <div><h3>⚔️ Choose Your Adventure</h3><p class="small">Your next boss, your gear, your rules. The arena is waiting.</p></div>
+          <svg viewBox="0 0 280 130" role="img" aria-label="Two heroes ready for a boss fight">
+            <defs><linearGradient id="miniArena" x2="0" y2="1"><stop stop-color="#263d5a"/><stop offset="1" stop-color="#141b2a"/></linearGradient></defs>
+            <rect width="280" height="130" rx="12" fill="url(#miniArena)"/>
+            <circle cx="140" cy="61" r="42" fill="none" stroke="#ffd166" stroke-opacity=".34"/>
+            <path d="M15 111H265" stroke="#7bdff2" stroke-opacity=".3"/>
+            <path d="M117 99Q119 61 139 51Q160 62 163 99Z" fill="#80345c" stroke="#ed77a7" stroke-width="2"/>
+            <circle cx="140" cy="47" r="13" fill="#d9b3a5"/><path d="m128 41 6-14 8 10 8-10 5 15Z" fill="#e8b768"/>
+            <path d="M39 98 44 66 57 53 71 60 78 98Z" fill="#318bbd" stroke="#8be7ff" stroke-width="2"/>
+            <circle cx="59" cy="49" r="10" fill="#f0c4a0"/><path d="m49 48 4-10 14 2 4 9-10-4Z" fill="#283248"/>
+            <path d="m69 68 23-15" stroke="#7bdff2" stroke-width="4" stroke-linecap="round"/>
+            <path d="M193 98 199 68 211 57 225 64 232 98Z" fill="#58d68d" stroke="#a8f0b0" stroke-width="2"/>
+            <circle cx="212" cy="53" r="10" fill="#d8ac91"/><path d="m202 51 3-10 13-1 5 11-11-3Z" fill="#414565"/>
+          </svg>
+        </div>
         <p class="small lobby-note">Quick start: choose a difficulty below. In-game, press <b>Esc</b> for the lobby or <b>H</b> for this guide. Audio narration is optional and can be switched on at any time.</p>
         <div class="campaign-hero">
           <h3>⚔️ THE COUSINS: SHADOW RISING</h3>
@@ -415,18 +516,11 @@
           <div class="mode-grid">
             <button class="primary red" onclick="startCampaign('story')">📖 Story Mode<br><span class="small" style="color:#fff;">Solo · continue your campaign</span></button>
             <button class="primary green" onclick="startCampaign('cousins')">🛡️ The Cousins<br><span class="small" style="color:#033;">2P co-op · fight together</span></button>
-            <button class="primary blue" onclick="toggleShop()">🪙 Open Gear Shop</button>
+            <button class="primary blue" onclick="toggleShop()">🪙 Open Supply & Gear Shop</button>
           </div>
         </div>
         <div class="section-title">The Boss Ladder</div>
         <div id="bossRoster" class="boss-roster"></div>
-        <div id="shopPanel" hidden>
-          <div class="section-title">Armory & Supply Crates</div>
-          <p class="small">Spend earned coins on powerful weapons, random weapon crates, and permanent max-health upgrades.</p>
-          <div class="shop-grid" id="shopInventory"></div>
-          <div class="row"><button class="primary gray" onclick="buyHealthUpgrade()">❤️ +20 Max Health · 120 coins</button><button class="primary gray" onclick="buyWeaponCrate()">🎁 Weapon crate · 130 coins</button></div>
-          <p class="small" id="shopMessage" aria-live="polite"></p>
-        </div>
         <div class="section-title">Arcade Modes</div>
         <p class="small" style="margin-top:0;">
           <b>Pagal / Paglat / Pagalest</b> = boss difficulty. <b>Solo</b> = 1 player. <b>Co-op</b> = 2 players vs boss.
@@ -463,7 +557,29 @@
         <p class="small lobby-note">Host creates a room and shares the invite link or 6-character code. Your friend enters the code, then the host picks a difficulty and starts the match.</p>
         <p class="small" id="roomCodeDisplay" aria-live="polite"></p>
         <p class="small">Online play uses peer-to-peer connections and needs an internet connection. If a network blocks WebRTC, local modes still work.</p>
-      </div>
+      </section>
+
+      <section id="shopPanel" class="screen" hidden>
+        <div class="shop-header">
+          <div><p class="eyebrow">Spend coins · prepare for battle</p><h3>🛒 Supply & Gear Shop</h3></div>
+          <div class="wallet" id="shopWallet"></div>
+          <button class="tool-btn" onclick="toggleShop()">← Back to adventure</button>
+        </div>
+        <p class="small">Your purchases stay in your local save. Weapons and upgrades persist between battles.</p>
+        <h4 class="shop-category">⚔️ Weapons & upgrades</h4>
+        <div class="shop-grid" id="shopInventory"></div>
+        <div class="row">
+          <button class="primary gray" onclick="buyHealthUpgrade()">❤️ +20 Max Health · 120 coins</button>
+          <button class="primary gray" onclick="buyWeaponCrate()">🎁 Mystery weapon crate · 130 coins</button>
+        </div>
+        <h4 class="shop-category">🧰 Battle supplies</h4>
+        <p class="small">Med kits can be used once per battle with <kbd>Q</kbd>. Revive kits automatically save you from one knockout during a campaign battle.</p>
+        <div class="shop-grid">
+          <article class="shop-card supply-card"><b>🧰 Field Med Kit</b><span>Restore up to 60 health during a campaign battle. Press Q or tap MED; it cannot be wasted at full health.</span><span class="shop-price">45 coins · Owned: <span id="medkitCount">0</span></span><button class="room-action" onclick="buyMedkit()">Buy med kit</button></article>
+          <article class="shop-card supply-card revive-card"><b>💖 Phoenix Revive Kit</b><span>Automatically revive once after a knockout with 45% health and brief protection. Campaign battles only.</span><span class="shop-price">90 coins · Owned: <span id="reviveKitCount">0</span></span><button class="room-action" onclick="buyReviveKit()">Buy revive kit</button></article>
+        </div>
+        <p class="small" id="shopMessage" role="status" aria-live="polite"></p>
+      </section>
 
       <div id="msg"></div>
     </div>
@@ -474,16 +590,17 @@
       <h2 id="guideTitle">🎮 Battle guide</h2>
       <p>Move around Vihaan, keep firing, and grab the glowing boosts. You can reopen this guide any time with <b>H</b>.</p>
       <div class="guide-grid">
-        <div class="guide-item"><b>Player 1 · Blue</b>Move: <kbd>W A S D</kbd><br>Fire: <kbd>Space</kbd><br>Melee: <kbd>F</kbd></div>
+        <div class="guide-item"><b>Player 1 · Blue</b>Move: <kbd>W A S D</kbd><br>Fire: <kbd>Space</kbd><br>Melee: <kbd>F</kbd><br>Campaign med kit: <kbd>Q</kbd></div>
         <div class="guide-item"><b>Player 2 · Green</b>Move: <kbd>Arrow keys</kbd><br>Fire: <kbd>Enter</kbd><br>Melee: <kbd>L</kbd></div>
         <div class="guide-item"><b>Solo shortcuts</b>Use either player's controls. Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> in the lobby to quick-start a difficulty.</div>
         <div class="guide-item"><b>Online rooms</b>Host shares a room code/link. Guest joins; host picks the mode. Guest controls P2 (Co-op) or Vihaan (PVP).</div>
-        <div class="guide-item"><b>Story & upgrades</b>Win boss battles for coins and XP. Spend coins in the lobby armory for stronger weapons, mystery crates, and more max health.</div>
+        <div class="guide-item"><b>Story & supplies</b>Win boss battles for coins and XP. Buy weapons, med kits, revive kits, and permanent max-health upgrades in the shop.</div>
       </div>
       <h3>Play smart</h3>
       <ul>
         <li>Keep moving to dodge red projectiles; diagonal movement is supported.</li>
-        <li>💚 Heal restores health, ⚡ Speed boosts movement, and 🔥 Damage increases your attacks.</li>
+        <li>💚 Med orb restores 30 health; ⚡ boosts speed; 🔥 boosts damage; 🛡️ halves incoming damage briefly.</li>
+        <li>Use a purchased med kit with <kbd>Q</kbd>. A revive kit automatically brings you back once after a campaign knockout.</li>
         <li>In PVP, Vihaan's <kbd>L</kbd> power attack sends a ring of projectiles. Save it for a good moment.</li>
         <li>On phones and tablets, use the on-screen movement pads and action buttons.</li>
       </ul>
@@ -684,7 +801,7 @@
       const b = detectBrowser();
       const browserMsg = 'Browser auto-detected: ' + b.label + '.';
       if (profile.name && profile.email) {
-        note.textContent = 'Auto signed in as ' + profile.name + ' (' + profile.email + '). ' + browserMsg;
+        note.textContent = 'Welcome back, ' + profile.name + '. Your profile is ready. ' + browserMsg;
       } else if (profile.name || profile.email) {
         note.textContent = 'Saved profile found. Complete it and press Save & Continue. ' + browserMsg;
       } else {
@@ -704,10 +821,49 @@
         return;
       }
       profile = { name, email };
-      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
+      let saved = true;
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (error) {
+        console.warn('Player profile could not be saved in this browser.', error);
+        saved = false;
+      }
       updateProfileUI();
-      document.getElementById('signinNote').textContent = 'Signed in! Choose a mode to play.';
+      document.getElementById('signinNote').textContent = saved
+        ? 'Profile ready! Choose your adventure.'
+        : 'Profile ready for this session, but browser storage is unavailable.';
+      showAdventure();
     }
+
+    function setMenuScreen(screenId) {
+      overlay.style.display = 'flex';
+      for (const id of ['splashScreen', 'signinSection', 'modeSection', 'shopPanel']) {
+        document.getElementById(id).hidden = id !== screenId;
+      }
+      document.getElementById('card').scrollTop = 0;
+    }
+
+    function beginJourney() {
+      loadProfile();
+      setMenuScreen('signinSection');
+      document.getElementById('cardTitle').textContent = 'Create Your Player';
+      document.getElementById('cardText').textContent = 'One quick profile, saved only on this device. Then choose your adventure.';
+      document.getElementById('playerName').focus();
+    }
+    window.beginJourney = beginJourney;
+
+    function showStartScreen() {
+      setMenuScreen('splashScreen');
+      document.getElementById('cardTitle').textContent = 'Vihaan Boss Battle';
+      document.getElementById('cardText').textContent = 'A man is sitting in the middle. Defeat him before he defeats you!';
+    }
+    window.showStartScreen = showStartScreen;
+
+    function showAdventure() {
+      setMenuScreen('modeSection');
+      document.getElementById('cardTitle').textContent = 'Choose Your Adventure';
+      document.getElementById('cardText').textContent = 'Story, co-op, arcade, or online play. Your next chapter starts here.';
+      updateCampaignUI();
+    }
+    window.showAdventure = showAdventure;
 
     function updateProfileUI() {
       const el = document.getElementById('profileText');
@@ -723,11 +879,17 @@
       running = false;
       closeControlsGuide(false);
       overlay.style.display = 'flex';
-      cardTitle.textContent = 'Vihaan Boss Battle';
-      cardText.textContent = 'A man is sitting in the middle. Defeat him before he defeats you!';
-      document.getElementById('signinSection').style.display = showSignin ? 'block' : 'none';
       msgEl.textContent = '';
       loadProfile();
+      if (showSignin) {
+        setMenuScreen('signinSection');
+        cardTitle.textContent = 'Create Your Player';
+        cardText.textContent = 'One quick profile, saved only on this device. Then choose your adventure.';
+      } else if (profile.name && profile.email) {
+        showAdventure();
+      } else {
+        showStartScreen();
+      }
     }
 
     // -------------------- Game --------------------
@@ -1077,7 +1239,7 @@
 
     function getSerializableState() {
       return {
-        players: players.map(p => ({ id:p.id, x:p.x, y:p.y, hp:p.hp, maxHp:p.maxHp, alive:p.alive, facing:p.facing, buffText:p.buffText, buffTextTime:p.buffTextTime, name:p.name })),
+        players: players.map(p => ({ id:p.id, x:p.x, y:p.y, hp:p.hp, maxHp:p.maxHp, alive:p.alive, facing:p.facing, buffText:p.buffText, buffTextTime:p.buffTextTime, shieldTime:p.shieldTime, invulnerabilityTime:p.invulnerabilityTime, name:p.name })),
         boss: { x:boss.x, y:boss.y, hp:boss.hp, maxHp:boss.maxHp, dead:boss.dead, hitFlash:boss.hitFlash, controlled:boss.controlled },
         bullets: bullets.map(b => ({ x:b.x, y:b.y, r:b.r, color:b.color })),
         enemyBullets: enemyBullets.map(b => ({ x:b.x, y:b.y, r:b.r })),
@@ -1157,7 +1319,9 @@
       weapons: ['sidearm'],
       equippedWeapon: 'sidearm',
       defeatedBosses: [],
-      cratesOpened: 0
+      cratesOpened: 0,
+      medkits: 0,
+      reviveKits: 0
     };
     let campaign = Object.assign({}, DEFAULT_CAMPAIGN);
     let campaignType = '';
@@ -1180,6 +1344,8 @@
           if (!campaign.weapons.includes(campaign.equippedWeapon)) campaign.equippedWeapon = 'sidearm';
           campaign.defeatedBosses = Array.isArray(campaign.defeatedBosses) ? campaign.defeatedBosses.filter(index => Number.isInteger(index) && index >= 0 && index < CAMPAIGN_BOSSES.length) : [];
           campaign.cratesOpened = Math.max(0, Math.floor(Number(campaign.cratesOpened) || 0));
+          campaign.medkits = Math.max(0, Math.floor(Number(campaign.medkits) || 0));
+          campaign.reviveKits = Math.max(0, Math.floor(Number(campaign.reviveKits) || 0));
         }
       } catch (error) {
         console.warn('Campaign save could not be loaded; starting a fresh campaign.', error);
@@ -1219,6 +1385,9 @@
       const xpIntoLevel = campaign.xp % 100;
       const next = CAMPAIGN_BOSSES[nextCampaignBossIndex()];
       wallet.innerHTML = '<span>🪙 ' + campaign.coins + ' coins</span><span>⭐ Level ' + campaign.level + '</span><span>✨ ' + xpIntoLevel + '/100 XP</span><span>❤️ ' + campaign.maxHealth + ' max HP</span>';
+      document.getElementById('shopWallet').innerHTML = '<span>🪙 ' + campaign.coins + ' coins</span><span>🧰 ' + campaign.medkits + ' med</span><span>💖 ' + campaign.reviveKits + ' revive</span>';
+      document.getElementById('medkitCount').textContent = campaign.medkits;
+      document.getElementById('reviveKitCount').textContent = campaign.reviveKits;
       progress.innerHTML = next
         ? '<p><b>Next challenge:</b> ' + escapeHtml(next.name) + ' · ' + escapeHtml(next.title) + ' <span class="small">(requires Lv ' + next.requiredLevel + ')</span></p><div class="progress-track" aria-label="Experience progress"><div class="progress-fill" style="width:' + xpIntoLevel + '%"></div></div><p class="small">Bosses defeated: ' + campaign.defeatedBosses.length + '/' + CAMPAIGN_BOSSES.length + ' · Gear: ' + escapeHtml(WEAPONS[campaign.equippedWeapon].name) + '</p>'
         : '<p><b>Legend of the Cousins complete!</b> You conquered all seven bosses.</p>';
@@ -1241,16 +1410,78 @@
       if (healthButton) healthButton.disabled = campaign.healthUpgrades >= 5 || campaign.coins < 120;
       const crateButton = document.querySelector('[onclick="buyWeaponCrate()"]');
       if (crateButton) crateButton.disabled = campaign.coins < 130;
+      const medkitButton = document.querySelector('[onclick="buyMedkit()"]');
+      if (medkitButton) medkitButton.disabled = campaign.coins < 45;
+      const reviveKitButton = document.querySelector('[onclick="buyReviveKit()"]');
+      if (reviveKitButton) reviveKitButton.disabled = campaign.coins < 90;
       const notice = document.getElementById('shopMessage');
       if (notice && message) notice.textContent = message;
     }
 
     function toggleShop() {
       const panel = document.getElementById('shopPanel');
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (panel.hidden) {
+        updateCampaignUI();
+        setMenuScreen('shopPanel');
+        cardTitle.textContent = 'Supply & Gear Shop';
+        cardText.textContent = 'Upgrade your hero and stock up before the next fight.';
+      } else {
+        showAdventure();
+      }
     }
     window.toggleShop = toggleShop;
+
+    function buySupply(field, cost, label) {
+      if (campaign.coins < cost) {
+        updateCampaignUI('You need ' + (cost - campaign.coins) + ' more coins for ' + label + '.');
+        return false;
+      }
+      campaign.coins -= cost;
+      campaign[field]++;
+      saveCampaign();
+      updateCampaignUI(label + ' purchased. You now have ' + campaign[field] + '.');
+      return true;
+    }
+
+    function buyMedkit() {
+      return buySupply('medkits', 45, 'Field Med Kit');
+    }
+    window.buyMedkit = buyMedkit;
+
+    function buyReviveKit() {
+      return buySupply('reviveKits', 90, 'Phoenix Revive Kit');
+    }
+    window.buyReviveKit = buyReviveKit;
+
+    function useMedkit() {
+      const player = players.find(item => item.id === 1);
+      if (!running || !campaignType || !player || !player.alive) {
+        updateCampaignUI('Med kits can only be used by the living hero during a campaign battle.');
+        return false;
+      }
+      if (campaign.medkits < 1) {
+        player.buffText = 'No med kits';
+        player.buffTextTime = 1.2;
+        return false;
+      }
+      if (player.hp >= player.maxHp) {
+        player.buffText = 'Health already full';
+        player.buffTextTime = 1.2;
+        return false;
+      }
+      campaign.medkits--;
+      const restored = Math.min(60, player.maxHp - player.hp);
+      player.hp += restored;
+      player.buffText = '+' + restored + ' HP';
+      player.buffTextTime = 1.6;
+      spawnParticles(player.x, player.y, '#7ee787', 18);
+      saveCampaign();
+      updateCampaignUI();
+      updateHelpText();
+      speakText('Med kit used. ' + restored + ' health restored.');
+      return true;
+    }
+    window.useMedkit = useMedkit;
 
     function buyOrEquipWeapon(id) {
       const weapon = WEAPONS[id];
@@ -1322,6 +1553,11 @@
     window.buyWeaponCrate = buyWeaponCrate;
 
     function startCampaign(type, bossIndex) {
+      if (!profile.name || !profile.email) {
+        showMenu(true);
+        document.getElementById('signinNote').textContent = 'Enter your name and a valid email before starting a campaign.';
+        return false;
+      }
       const index = Number.isInteger(bossIndex) ? bossIndex : nextCampaignBossIndex();
       if (index < 0 || index >= CAMPAIGN_BOSSES.length) {
         updateCampaignUI('The full story is complete. Replay any boss from the roster!');
@@ -1380,6 +1616,8 @@
         controls,
         buffText: '',
         buffTextTime: 0,
+        shieldTime: 0,
+        invulnerabilityTime: 0,
         lowHealthAnnounced: false,
         weapon: campaign.equippedWeapon,
         facing: { x: id === 1 ? 1 : -1, y: 0 }
@@ -1460,7 +1698,7 @@
     function updateHelpText() {
       const p1Help = document.getElementById('p1Help');
       const p2Help = document.getElementById('p2Help');
-      p1Help.innerHTML = '<b>P1 (Blue' + (profile.name ? ' - ' + escapeHtml(profile.name) : '') + ')</b><br/>PC: W A S D + Space shoot + F melee' + (playMode === 'solo' ? '<br/>Also works: Arrows + Enter + L' : '');
+      p1Help.innerHTML = '<b>P1 (Blue' + (profile.name ? ' - ' + escapeHtml(profile.name) : '') + ')</b><br/>PC: W A S D + Space shoot + F melee' + (playMode === 'solo' ? '<br/>Also works: Arrows + Enter + L' : '') + (campaignType ? '<br/>Med kit: Q · ' + campaign.medkits + ' left' : '');
       if (playMode === 'pvp' || playMode === 'online-pvp') {
         p2Help.innerHTML = '<b>P2 (Vihaan / Boss)</b><br/>PC: Arrows move + Enter shoot + L power attack<br/>' + (playMode === 'online-pvp' ? 'Online: guest controls Vihaan.' : 'Mobile: right-side controls move/shoot as Vihaan');
         document.getElementById('rightLabel').textContent = 'Vihaan Move';
@@ -1484,24 +1722,14 @@
     }
 
     function startGame(mode, pMode) {
+      if (!profile.name || !profile.email) {
+        showMenu(true);
+        document.getElementById('signinNote').textContent = 'Enter your name and a valid email before starting a battle.';
+        return false;
+      }
       if (!startingCampaign) {
         campaignType = '';
         campaignReward = null;
-      }
-      if (!profile.name || !profile.email) {
-        // allow playing but nudge to sign in
-        const name = document.getElementById('playerName').value.trim();
-        const email = document.getElementById('playerEmail').value.trim();
-        if (name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          saveProfile();
-        } else {
-          // auto-assign a guest profile so the game still works
-          profile.name = name || 'Guest';
-          profile.email = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : 'guest@local.game';
-          try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
-          updateProfileUI();
-          document.getElementById('signinNote').textContent = 'Playing as ' + profile.name + '. (You can add a real email later.)';
-        }
       }
 
       // Online mode behavior
@@ -1541,6 +1769,7 @@
       running = false;
       closeControlsGuide(false);
       overlay.style.display = 'flex';
+      setMenuScreen('modeSection');
       if (win) {
         if (campaignType) {
           const entry = CAMPAIGN_BOSSES[campaignBossIndex];
@@ -1577,9 +1806,6 @@
       msgEl.innerHTML = 'Player: ' + escapeHtml(profile.name || 'Guest') + ' | Mode: ' + (campaignType ? (campaignType === 'cousins' ? 'THE COUSINS' : 'STORY') : MODE_SETTINGS[gameMode].label + ' | ' + playMode.toUpperCase())
         + '<br><span class="small">Wins: ' + stats.wins + ' | Losses: ' + stats.losses + ' | Browser: ' + detectBrowser().label + (campaignType ? ' | Coins: ' + campaign.coins + ' | Level: ' + campaign.level : '') + (net.role ? ' | Online: ' + net.role + ' / Room ' + escapeHtml(net.roomCode || '') : '') + '</span>'
         + '<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;">' + retryButton + nextButton + '<button class="primary gray" onclick="showMenu(false)">Lobby & Shop</button></div>';
-      // keep sign-in section visible so they can switch
-      document.getElementById('signinSection').style.display = 'block';
-
       // Notify guest (host only)
       if (net.enabled && net.role === 'host') {
         sendNet({ type: 'end', win, message });
@@ -1605,11 +1831,16 @@
         showMenu(false);
         return;
       }
+      if (k === 'q' && running && !e.repeat && !editingText) {
+        e.preventDefault();
+        useMedkit();
+        return;
+      }
       keys[k] = true;
       // also store original for Arrow keys/Enter/Space handling
       keys[e.key] = true;
       if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k) || e.key === 'Enter') e.preventDefault();
-      if (!running && !editingText && (k === '1' || k === '2' || k === '3')) {
+      if (!running && !editingText && !document.getElementById('modeSection').hidden && (k === '1' || k === '2' || k === '3')) {
         const m = k === '1' ? 'pagal' : k === '2' ? 'paglat' : 'pagalest';
         startGame(m, 'coop');
       }
@@ -1654,6 +1885,7 @@
         btn.addEventListener('pointercancel', release);
         btn.addEventListener('contextmenu', e => e.preventDefault());
       });
+      touchControls.querySelector('[data-medkit-use]').addEventListener('click', useMedkit);
     }
 
     function isDown(key) {
@@ -1681,7 +1913,7 @@
 
     // -------------------- Gameplay helpers --------------------
     function spawnBuff() {
-      const types = ['heal', 'speed', 'damage'];
+      const types = ['heal', 'speed', 'damage', 'shield'];
       const type = types[Math.floor(Math.random() * types.length)];
       let x, y, tries = 0;
       do {
@@ -1704,10 +1936,13 @@
         player.damage += 6;
         player.buffText = 'Damage Up!';
         setTimeout(() => { player.damage = Math.max(8, player.damage - 6); }, 6000);
+      } else if (buff.type === 'shield') {
+        player.shieldTime = Math.max(player.shieldTime || 0, 6);
+        player.buffText = 'Shield Up!';
       }
       player.buffTextTime = 1.5;
       if (player.hp / player.maxHp > 0.35) player.lowHealthAnnounced = false;
-      speakText(buff.type === 'heal' ? 'Health boost collected.' : buff.type === 'speed' ? 'Speed boost collected.' : 'Damage boost collected.');
+      speakText(buff.type === 'heal' ? 'Health boost collected.' : buff.type === 'speed' ? 'Speed boost collected.' : buff.type === 'damage' ? 'Damage boost collected.' : 'Shield boost collected.');
       spawnParticles(buff.x, buff.y, '#fff59d', 10);
     }
 
@@ -1882,6 +2117,8 @@
 
       // players
       for (const p of players) {
+        p.shieldTime = Math.max(0, (p.shieldTime || 0) - dt);
+        p.invulnerabilityTime = Math.max(0, (p.invulnerabilityTime || 0) - dt);
         if (!p.alive) continue;
         let dx = 0, dy = 0;
         const left = isDownForPlayer(p.controls.left, p.id) || (playMode === 'solo' && isDown('arrowleft'));
@@ -2016,8 +2253,13 @@
           if (!p.alive) continue;
           const d = Math.hypot(b.x - p.x, b.y - p.y);
           if (d < p.r + b.r) {
-            p.hp -= b.damage;
-            spawnParticles(p.x, p.y, '#ff8a80', 6);
+            if (p.invulnerabilityTime > 0) {
+              hit = true;
+              break;
+            }
+            const damage = p.shieldTime > 0 ? b.damage * 0.5 : b.damage;
+            p.hp -= damage;
+            spawnParticles(p.x, p.y, p.shieldTime > 0 ? '#7bdff2' : '#ff8a80', 6);
             hit = true;
             if (p.hp > 0 && p.hp / p.maxHp <= 0.25 && !p.lowHealthAnnounced) {
               p.lowHealthAnnounced = true;
@@ -2026,7 +2268,22 @@
             if (p.hp <= 0) {
               p.hp = 0;
               p.alive = false;
-              spawnParticles(p.x, p.y, p.color, 18);
+              if (campaignType && campaign.reviveKits > 0) {
+                campaign.reviveKits--;
+                p.hp = Math.ceil(p.maxHp * 0.45);
+                p.alive = true;
+                p.invulnerabilityTime = 2;
+                p.buffText = 'REVIVED!';
+                p.buffTextTime = 2;
+                p.lowHealthAnnounced = false;
+                enemyBullets = [];
+                saveCampaign();
+                updateCampaignUI('Phoenix kit triggered. You are back in the fight!');
+                spawnParticles(p.x, p.y, '#ff78ad', 28);
+                speakText('Phoenix revive activated. Keep fighting.');
+              } else {
+                spawnParticles(p.x, p.y, p.color, 18);
+              }
             }
             break;
           }
@@ -2311,6 +2568,13 @@
       ctx.save();
       const step = Math.sin(performance.now() / 105 + p.id) * 1.6;
       ctx.translate(p.x, p.y);
+      if (p.shieldTime > 0 || p.invulnerabilityTime > 0) {
+        ctx.strokeStyle = p.invulnerabilityTime > 0 ? '#ff78ad' : '#7bdff2';
+        ctx.globalAlpha = 0.55 + Math.sin(performance.now() / 90) * 0.25;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 27, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
       ctx.fillStyle = 'rgba(0,0,0,.32)';
       ctx.beginPath(); ctx.ellipse(0, 20, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.shadowColor = p.color;
@@ -2395,6 +2659,7 @@
       let color = '#81c784', icon = '💚';
       if (bf.type === 'speed') { color = '#4fc3f7'; icon = '⚡'; }
       if (bf.type === 'damage') { color = '#ff8a65'; icon = '🔥'; }
+      if (bf.type === 'shield') { color = '#7bdff2'; icon = '🛡️'; }
       ctx.fillStyle = color; ctx.globalAlpha = 0.25;
       ctx.beginPath(); ctx.arc(0, 0, bf.r + 6, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
@@ -2578,10 +2843,6 @@
     loadCampaign();
     loadProfile();
     drawIdlePreview();
-    // Auto-sign-in behavior: if profile already saved, show a friendly message
-    if (profile.name && profile.email) {
-      msgEl.textContent = 'Welcome back, ' + profile.name + '! You are auto signed in.';
-    }
 
     // If opened with ?room=CODE, prefill joining field
     const roomParam = new URLSearchParams(location.search).get('room');
