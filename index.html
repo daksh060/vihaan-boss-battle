@@ -1773,7 +1773,7 @@
       if (win) {
         if (campaignType) {
           const entry = CAMPAIGN_BOSSES[campaignBossIndex];
-          cardTitle.textContent = campaignBossIndex === CAMPAIGN_BOSSES.length - 1 ? 'THE COUSINS · LEGENDS FOREVER' : entry.name + ' defeated!';
+          cardTitle.textContent = 'Vihaan is mad 😡';
           let rewardText = '';
           if (campaignReward && !campaignReward.replay) {
             rewardText = '<br><br>🪙 +' + campaignReward.coins + ' coins &nbsp; ✨ +' + campaignReward.xp + ' XP'
@@ -1782,7 +1782,7 @@
             rewardText = '<br><br>Replay clear: this boss has already paid its story reward.';
           }
           const nextBoss = campaignReward && campaignReward.nextBossIndex >= 0 ? CAMPAIGN_BOSSES[campaignReward.nextBossIndex] : null;
-          cardText.innerHTML = '<b>' + escapeHtml(entry.title) + '</b><br>' + escapeHtml(message || (entry.name + ' has fallen.')) + rewardText
+          cardText.innerHTML = '<b>He cannot do anything.</b><br><br><b>' + escapeHtml(entry.name) + ' · ' + escapeHtml(entry.title) + ' defeated!</b><br>' + escapeHtml(message || (entry.name + ' has fallen.')) + rewardText
             + (nextBoss ? '<br><br>Next: <b>' + escapeHtml(nextBoss.name) + '</b> · ' + escapeHtml(nextBoss.title) + ' (Level ' + nextBoss.requiredLevel + ')' : '<br><br>The whole boss ladder is defeated. You are the legends now!');
           if (campaignReward && campaignReward.levelUp) speakText('Level up! You reached level ' + campaign.level + '.');
           speakText(entry.name + ' defeated. ' + (campaignReward ? campaignReward.coins + ' coins earned.' : ''));
